@@ -1,0 +1,278 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Complaint;
+use App\Models\Invoice;
+use App\Models\Payment;
+use App\Models\RentalContract;
+use App\Models\User;
+use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\View\View;
+
+class TenantDashboardController extends Controller
+{
+    /**
+     * Halaman Beranda Dashboard Penghuni.
+     */
+    public function index(Request $request): View
+    {
+        $user = $request->user();
+        $context = $this->buildTenantContext($user);
+
+        $allInvoices = $this->tenantInvoicesQuery($user)
+            ->with(['contract.room', 'payments'])
+            ->get();
+
+        $featuredInvoice = $allInvoices
+            ->firstWhere('status', 'Belum Lunas')
+            ?? $allInvoices->firstWhere('status', 'Menunggu Verifikasi')
+            ?? $allInvoices->first();
+
+        $dueCountdown = $this->formatDueCountdown($featuredInvoice);
+
+        return view('tenant.dashboard', array_merge($context, [
+            'featuredInvoice' => $featuredInvoice,
+            'dueCountdown' => $dueCountdown,
+        ]));
+    }
+
+    /**
+     * Halaman Daftar Tagihan & Pembayaran Penghuni.
+     */
+    public function invoices(Request $request): View
+    {
+        $user = $request->user();
+        $context = $this->buildTenantContext($user);
+
+        $search = trim((string) $request->query('q', ''));
+        $statusFilter = trim((string) $request->query('status', ''));
+
+        $query = $this->tenantInvoicesQuery($user)
+            ->with(['contract.room', 'payments'])
+            ->orderByDesc('period_year')
+            ->orderByDesc('period_month');
+
+        if ($search !== '') {
+            $query->where('invoice_code', 'like', "%{$search}%");
+        }
+
+        if (in_array($statusFilter, ['Belum Lunas', 'Menunggu Verifikasi', 'Lunas'], true)) {
+            $query->where('status', $statusFilter);
+        }
+
+        $invoices = $query->get();
+
+        $allUserInvoices = $this->tenantInvoicesQuery($user)->get();
+        $summary = [
+            'unpaid_total' => $allUserInvoices->where('status', 'Belum Lunas')->sum('amount_due'),
+            'unpaid_count' => $allUserInvoices->where('status', 'Belum Lunas')->count(),
+            'pending_count' => $allUserInvoices->where('status', 'Menunggu Verifikasi')->count(),
+            'paid_count' => $allUserInvoices->where('status', 'Lunas')->count(),
+        ];
+
+        return view('tenant.invoices', array_merge($context, [
+            'invoices' => $invoices,
+            'summary' => $summary,
+            'search' => $search,
+            'statusFilter' => $statusFilter,
+        ]));
+    }
+
+    /**
+     * Proses unggah bukti pembayaran tagihan sewa.
+     */
+    public function payInvoice(Request $request, Invoice $invoice): RedirectResponse
+    {
+        $user = $request->user();
+
+        if ((int) $invoice->contract?->user_id !== (int) $user->id) {
+            abort(403, 'Anda tidak berhak mengakses tagihan ini.');
+        }
+
+        if ($invoice->status === 'Lunas') {
+            return back()->with('error', 'Tagihan ini sudah berstatus Lunas.');
+        }
+
+        if ($invoice->status === 'Menunggu Verifikasi') {
+            return back()->with('error', 'Bukti pembayaran sudah dikirim dan sedang menunggu verifikasi admin.');
+        }
+
+        $validated = $request->validate([
+            'payment_method' => ['required', 'in:Transfer Bank,Kas/Tunai'],
+            'payment_date' => ['required', 'date'],
+            'proof_file' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
+        ], [
+            'payment_method.required' => 'Pilih metode pembayaran.',
+            'payment_date.required' => 'Tanggal pembayaran wajib diisi.',
+            'proof_file.required' => 'Unggah bukti pembayaran terlebih dahulu.',
+            'proof_file.mimes' => 'Format bukti harus berupa JPG, PNG, atau PDF.',
+            'proof_file.max' => 'Ukuran file bukti maksimal 4 MB.',
+        ]);
+
+        $path = $request->file('proof_file')->store('payments', 'public');
+
+        Payment::create([
+            'invoice_id' => $invoice->id,
+            'payment_date' => Carbon::parse($validated['payment_date']),
+            'payment_method' => $validated['payment_method'],
+            'proof_file' => $path,
+            'verified_by' => null,
+        ]);
+
+        $invoice->update(['status' => 'Menunggu Verifikasi']);
+
+        return back()->with('success', "Bukti pembayaran untuk {$invoice->invoice_code} berhasil diunggah dan menunggu verifikasi.");
+    }
+
+    /**
+     * Halaman Keluhan Fasilitas Penghuni.
+     */
+    public function complaints(Request $request): View
+    {
+        $user = $request->user();
+        $context = $this->buildTenantContext($user);
+
+        $complaints = $user->complaints()
+            ->with('room')
+            ->latest()
+            ->get();
+
+        return view('tenant.complaints', array_merge($context, [
+            'complaints' => $complaints,
+        ]));
+    }
+
+    /**
+     * Simpan laporan keluhan baru dari penghuni.
+     */
+    public function storeComplaint(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        $contract = $this->resolveActiveContract($user);
+
+        if (! $contract) {
+            return back()->with('error', 'Anda belum memiliki kontrak kamar aktif untuk mengajukan keluhan.');
+        }
+
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['required', 'string', 'max:2000'],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:4096'],
+        ], [
+            'title.required' => 'Judul keluhan wajib diisi.',
+            'description.required' => 'Deskripsi kendala wajib diisi.',
+            'photo.image' => 'Lampiran harus berupa file gambar.',
+            'photo.max' => 'Ukuran foto maksimal 4 MB.',
+        ]);
+
+        $photoPath = $request->hasFile('photo')
+            ? $request->file('photo')->store('complaints', 'public')
+            : null;
+
+        Complaint::create([
+            'user_id' => $user->id,
+            'room_id' => $contract->room_id,
+            'title' => $validated['title'],
+            'description' => $validated['description'],
+            'photo_path' => $photoPath,
+            'status' => 'Diajukan',
+        ]);
+
+        return back()->with('success', 'Tiket keluhan berhasil dikirim dan akan segera ditindaklanjuti.');
+    }
+
+    /**
+     * Bangun data konteks sidebar dan modal yang digunakan bersama oleh seluruh halaman penghuni.
+     *
+     * @return array<string, mixed>
+     */
+    private function buildTenantContext(User $user): array
+    {
+        $activeContract = $this->resolveActiveContract($user);
+
+        $unpaidInvoices = $this->tenantInvoicesQuery($user)
+            ->where('status', 'Belum Lunas')
+            ->orderBy('due_date')
+            ->get();
+
+        $openComplaintsCount = $user->complaints()
+            ->whereIn('status', ['Diajukan', 'Diproses'])
+            ->count();
+
+        $latestInvoice = $this->tenantInvoicesQuery($user)
+            ->orderByDesc('due_date')
+            ->first();
+
+        $dueDay = $latestInvoice?->due_date?->day ?? ($activeContract?->start_date?->day ?? 10);
+
+        return [
+            'user' => $user,
+            'activeContract' => $activeContract,
+            'room' => $activeContract?->room,
+            'unpaidInvoices' => $unpaidInvoices,
+            'unpaidInvoicesCount' => $unpaidInvoices->count(),
+            'openComplaintsCount' => $openComplaintsCount,
+            'dueDay' => $dueDay,
+        ];
+    }
+
+    /**
+     * Ambil kontrak aktif (atau kontrak terbaru jika belum ada yang aktif) milik penghuni.
+     */
+    private function resolveActiveContract(User $user): ?RentalContract
+    {
+        return $user->rentalContracts()
+            ->with('room')
+            ->orderByRaw("CASE WHEN status = 'Aktif' THEN 0 ELSE 1 END")
+            ->latest('start_date')
+            ->first();
+    }
+
+    /**
+     * Query dasar tagihan milik penghuni.
+     */
+    private function tenantInvoicesQuery(User $user)
+    {
+        return Invoice::whereHas('contract', function ($query) use ($user) {
+            $query->where('user_id', $user->id);
+        });
+    }
+
+    /**
+     * Format teks sisa hari jatuh tempo dalam Bahasa Indonesia.
+     */
+    private function formatDueCountdown(?Invoice $invoice): ?array
+    {
+        if (! $invoice) {
+            return null;
+        }
+
+        if ($invoice->status === 'Lunas') {
+            return ['text' => 'Sudah Lunas', 'tone' => 'teal'];
+        }
+
+        if ($invoice->status === 'Menunggu Verifikasi') {
+            return ['text' => 'Bukti sedang diverifikasi', 'tone' => 'amber'];
+        }
+
+        $today = Carbon::today();
+        $due = $invoice->due_date->copy()->startOfDay();
+        $diff = $today->diffInDays($due, false);
+
+        if ($diff > 0) {
+            return ['text' => "{$diff} hari lagi", 'tone' => $diff <= 5 ? 'amber' : 'muted'];
+        }
+
+        if ($diff === 0) {
+            return ['text' => 'Jatuh tempo hari ini', 'tone' => 'coral'];
+        }
+
+        $overdue = abs($diff);
+
+        return ['text' => "Terlambat {$overdue} hari", 'tone' => 'coral'];
+    }
+}

@@ -1,0 +1,184 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Complaint;
+use App\Models\Invoice;
+use App\Models\RentalContract;
+use App\Models\Room;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class TenantDashboardTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function createTenantWithContract(): array
+    {
+        $tenant = User::create([
+            'name' => 'Panji Setiadarma',
+            'email' => 'panji@kostay.com',
+            'password' => Hash::make('password123'),
+            'phone_number' => '089876543210',
+            'role' => 'tenant',
+        ]);
+
+        $room = Room::create([
+            'room_number' => 'B01',
+            'room_type' => 'Eksklusif',
+            'monthly_price' => 2000000.00,
+            'status' => 'Terisi',
+            'facilities' => 'AC Inverter, Water Heater, Kamar Mandi Dalam, WiFi 512 Mbps',
+        ]);
+
+        $contract = RentalContract::create([
+            'user_id' => $tenant->id,
+            'room_id' => $room->id,
+            'start_date' => '2026-11-01',
+            'end_date' => '2027-10-31',
+            'deposit_amount' => 500000.00,
+            'status' => 'Aktif',
+        ]);
+
+        $invoice = Invoice::create([
+            'contract_id' => $contract->id,
+            'invoice_code' => 'INV-202611-0001',
+            'period_month' => 11,
+            'period_year' => 2026,
+            'amount_due' => 2000000.00,
+            'due_date' => '2026-11-10',
+            'status' => 'Belum Lunas',
+        ]);
+
+        return compact('tenant', 'room', 'contract', 'invoice');
+    }
+
+    public function test_guest_is_redirected_to_login_from_tenant_dashboard(): void
+    {
+        $this->get('/dashboard')->assertRedirect('/login');
+        $this->get('/dashboard/tagihan')->assertRedirect('/login');
+        $this->get('/dashboard/keluhan')->assertRedirect('/login');
+    }
+
+    public function test_tenant_can_login_and_view_beranda_dashboard(): void
+    {
+        ['tenant' => $tenant] = $this->createTenantWithContract();
+
+        $loginResponse = $this->post('/login', [
+            'email' => 'panji@kostay.com',
+            'password' => 'password123',
+        ]);
+
+        $loginResponse->assertRedirect('/dashboard');
+        $this->assertAuthenticatedAs($tenant);
+
+        $response = $this->actingAs($tenant)->get('/dashboard');
+
+        $response->assertStatus(200);
+        $response->assertSee('Panji Setiadarma');
+        $response->assertSee('Kamar B01');
+        $response->assertSee('INV-202611-0001');
+        $response->assertSee('Rp 2.000.000');
+        $response->assertSee('Bayar Sekarang');
+        $response->assertSee('Ajukan + Bukti');
+    }
+
+    public function test_admin_cannot_access_tenant_dashboard(): void
+    {
+        $admin = User::create([
+            'name' => 'Admin koStay',
+            'email' => 'admin@kostay.com',
+            'password' => Hash::make('password123'),
+            'phone_number' => '081234567890',
+            'role' => 'admin',
+        ]);
+
+        $this->actingAs($admin)->get('/dashboard')->assertRedirect('/');
+    }
+
+    public function test_tenant_can_view_invoices_and_upload_payment_proof(): void
+    {
+        Storage::fake('public');
+        ['tenant' => $tenant, 'invoice' => $invoice] = $this->createTenantWithContract();
+
+        $this->actingAs($tenant)
+            ->get('/dashboard/tagihan')
+            ->assertStatus(200)
+            ->assertSee('INV-202611-0001');
+
+        $file = UploadedFile::fake()->create('bukti-transfer.jpg', 250, 'image/jpeg');
+
+        $response = $this->actingAs($tenant)->post("/dashboard/tagihan/{$invoice->id}/bayar", [
+            'payment_method' => 'Transfer Bank',
+            'payment_date' => '2026-11-08',
+            'proof_file' => $file,
+        ]);
+
+        $response->assertRedirect();
+        $response->assertSessionHas('success');
+
+        $invoice->refresh();
+        $this->assertEquals('Menunggu Verifikasi', $invoice->status);
+        $this->assertDatabaseHas('payments', [
+            'invoice_id' => $invoice->id,
+            'payment_method' => 'Transfer Bank',
+        ]);
+    }
+
+    public function test_tenant_cannot_pay_another_tenants_invoice(): void
+    {
+        Storage::fake('public');
+        ['invoice' => $invoice] = $this->createTenantWithContract();
+
+        $otherTenant = User::create([
+            'name' => 'Siti Rahma',
+            'email' => 'siti@kostay.com',
+            'password' => Hash::make('password123'),
+            'phone_number' => '087712345678',
+            'role' => 'tenant',
+        ]);
+
+        $file = UploadedFile::fake()->create('bukti.jpg', 100, 'image/jpeg');
+
+        $this->actingAs($otherTenant)
+            ->post("/dashboard/tagihan/{$invoice->id}/bayar", [
+                'payment_method' => 'Transfer Bank',
+                'payment_date' => '2026-11-08',
+                'proof_file' => $file,
+            ])
+            ->assertStatus(403);
+    }
+
+    public function test_tenant_can_view_and_submit_complaint(): void
+    {
+        Storage::fake('public');
+        ['tenant' => $tenant, 'room' => $room] = $this->createTenantWithContract();
+
+        $this->actingAs($tenant)
+            ->get('/dashboard/keluhan')
+            ->assertStatus(200)
+            ->assertSee('Buat Tiket Keluhan Baru');
+
+        $photo = UploadedFile::fake()->create('lampu.png', 200, 'image/png');
+
+        $response = $this->actingAs($tenant)->post('/dashboard/keluhan', [
+            'title' => 'AC Kurang Dingin',
+            'description' => 'Suhu AC tidak turun di bawah 26 derajat sejak kemarin.',
+            'photo' => $photo,
+        ]);
+
+        $response->assertRedirect();
+        $response->assertSessionHas('success');
+
+        $this->assertDatabaseHas('complaints', [
+            'user_id' => $tenant->id,
+            'room_id' => $room->id,
+            'title' => 'AC Kurang Dingin',
+            'status' => 'Diajukan',
+        ]);
+    }
+}
