@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AuthController;
 use App\Models\Room;
 use Illuminate\Support\Facades\Route;
 
@@ -15,3 +16,12 @@ Route::get('/', function () {
     $eksklusifRooms = Room::where('room_type', 'Eksklusif')->orderBy('room_number')->get();
     return view('landing', compact('standarRooms', 'eksklusifRooms'));
 })->name('home');
+
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.attempt');
+});
+
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
