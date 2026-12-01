@@ -64,11 +64,14 @@ class AdminDashboardTest extends TestCase
         $response = $this->actingAs($admin)->get('/admin/dashboard');
 
         $response->assertStatus(200);
-        // Identitas visual & sidebar terstruktur
+        // Identitas visual dark theme resmi koStay & sidebar terstruktur
         $response->assertSee('#EAA75D');
         $response->assertSee('#4E878C');
         $response->assertSee('#FBE6CD');
         $response->assertSee('#0D191B');
+        $response->assertSee('bg-kostay-neutral', false);
+        $response->assertSee('bg-kostay-card', false);
+        $response->assertDontSee('bg-white', false);
         $response->assertSee('w-[260px]', false);
         $response->assertSee('width="20" height="20" class="w-5 h-5', false);
         $response->assertSee('Modern Living');
