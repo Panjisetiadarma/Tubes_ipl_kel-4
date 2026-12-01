@@ -64,16 +64,22 @@ class AdminDashboardTest extends TestCase
         $response = $this->actingAs($admin)->get('/admin/dashboard');
 
         $response->assertStatus(200);
-        // Identitas visual & sidebar
+        // Identitas visual & sidebar terstruktur
         $response->assertSee('#EAA75D');
         $response->assertSee('#4E878C');
         $response->assertSee('#FBE6CD');
         $response->assertSee('#0D191B');
+        $response->assertSee('w-[260px]', false);
+        $response->assertSee('width="20" height="20" class="w-5 h-5', false);
+        $response->assertSee('Modern Living');
         $response->assertSee('Pemilik Kost');
         $response->assertSee('Data Penghuni');
         $response->assertSee('Keuangan');
         $response->assertSee('Keluhan');
         $response->assertSee('Profil');
+        $response->assertSee('aria-disabled="true"', false);
+        $response->assertSee('Kost koStay');
+        $response->assertSee('Logout');
 
         // Summary cards tanpa greeting section
         $response->assertDontSee('Selamat pagi');
