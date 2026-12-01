@@ -15,7 +15,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => \App\Http\Middleware\EnsureRole::class,
         ]);
-        $middleware->redirectUsersTo(fn (Request $request) => $request->user()?->isTenant() ? route('tenant.dashboard') : route('home'));
+        $middleware->redirectUsersTo(function (Request $request) {
+            if ($request->user()?->isAdmin()) {
+                return route('admin.dashboard');
+            }
+
+            return $request->user()?->isTenant() ? route('tenant.dashboard') : route('home');
+        });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
