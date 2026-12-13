@@ -525,101 +525,101 @@
     </section>
 
     <!-- POP-UP MODAL: KETERANGAN DETAIL & DAFTAR KAMAR KOSONG -->
-    <div id="roomModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 overflow-y-auto">
+    <div id="roomModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5">
         <!-- Backdrop -->
         <div onclick="closeRoomModal()" class="fixed inset-0 bg-black/80 backdrop-blur-md transition-opacity"></div>
 
         <!-- Modal Dialog Box -->
-        <div class="relative bg-kostay-card border border-kostay-cardBorder rounded-3xl max-w-3xl w-full shadow-2xl overflow-hidden z-10 my-8">
+        <div class="relative bg-kostay-card border border-kostay-cardBorder rounded-2xl sm:rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden z-10">
             <!-- Modal Header -->
-            <div class="p-6 sm:p-8 border-b border-kostay-cardBorder flex items-start justify-between bg-kostay-surface">
+            <div class="px-5 py-3.5 sm:px-6 sm:py-4 border-b border-kostay-cardBorder flex items-start justify-between gap-4 bg-kostay-surface shrink-0">
                 <div>
-                    <div class="flex items-center gap-2.5 mb-1.5">
-                        <span id="modalTypeBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-kostay-primary/20 text-kostay-primary border border-kostay-primary/30">
+                    <div class="flex flex-wrap items-center gap-2 mb-1">
+                        <span id="modalTypeBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-kostay-primary/20 text-kostay-primary border border-kostay-primary/30">
                             Tipe Standar
                         </span>
-                        <span id="modalAvailabilityBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                        <span id="modalAvailabilityBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
                             15 Kamar Kosong
                         </span>
                     </div>
-                    <h3 id="modalTitle" class="text-2xl sm:text-3xl font-extrabold text-white">Detail Kamar Tipe Standar</h3>
-                    <p id="modalPrice" class="text-lg font-bold text-kostay-primary mt-1">Rp 1.550.000 <span class="text-xs text-kostay-subtext font-normal">/ bulan</span></p>
+                    <h3 id="modalTitle" class="text-lg sm:text-xl font-extrabold text-white leading-snug">Detail Kamar Tipe Standar</h3>
+                    <p id="modalPrice" class="text-sm sm:text-base font-bold text-kostay-primary mt-0.5">Rp 1.550.000 <span class="text-xs text-kostay-subtext font-normal">/ bulan</span></p>
                 </div>
-                <button onclick="closeRoomModal()" class="w-10 h-10 rounded-full bg-kostay-card border border-kostay-cardBorder text-slate-400 hover:text-white hover:bg-slate-800 flex items-center justify-center transition-colors">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <button onclick="closeRoomModal()" aria-label="Tutup modal" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-kostay-card border border-kostay-cardBorder text-slate-400 hover:text-white hover:bg-slate-800 flex items-center justify-center transition-colors shrink-0 cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
                 </button>
             </div>
 
             <!-- Modal Body -->
-            <div class="p-6 sm:p-8 space-y-6 max-h-[82vh] overflow-y-auto">
+            <div id="roomModalBody" class="p-5 sm:p-6 space-y-4 flex-1 min-h-0 overflow-y-auto">
                 <!-- Image & Spec Summary (Kamar & Kamar Mandi Tepat di Bawahnya) -->
-                <div class="grid sm:grid-cols-12 gap-6 items-start">
-                    <div class="sm:col-span-5 space-y-3">
+                <div class="grid sm:grid-cols-12 gap-4 items-start">
+                    <div class="sm:col-span-4 space-y-2">
                         <!-- Foto Kamar (Atas) -->
-                        <div class="w-full aspect-[510/339] rounded-2xl overflow-hidden border border-kostay-cardBorder relative" style="aspect-ratio: 510/339;">
+                        <div class="w-full aspect-[510/339] rounded-xl overflow-hidden border border-kostay-cardBorder relative" style="aspect-ratio: 510/339;">
                             <img id="modalImageRoom" src="" alt="Foto Kamar Tidur" class="w-full h-full object-cover">
-                            <span id="modalLabelRoom" class="absolute bottom-2 left-2 text-[10px] font-bold px-2.5 py-0.5 rounded-md bg-black/75 text-white backdrop-blur-sm border border-white/10 z-10">
+                            <span id="modalLabelRoom" class="absolute bottom-1.5 left-1.5 text-[9px] font-bold px-2 py-0.5 rounded bg-black/75 text-white backdrop-blur-sm border border-white/10 z-10">
                                 🛏️ Kamar Tidur
                             </span>
                         </div>
                         <!-- Foto Kamar Mandi (Tepat di Bawahnya) -->
-                        <div class="w-full aspect-[510/338] rounded-2xl overflow-hidden border border-kostay-cardBorder relative" style="aspect-ratio: 510/338;">
+                        <div class="w-full aspect-[510/338] rounded-xl overflow-hidden border border-kostay-cardBorder relative" style="aspect-ratio: 510/338;">
                             <img id="modalImageBath" src="" alt="Foto Kamar Mandi" class="w-full h-full object-cover">
-                            <span id="modalLabelBath" class="absolute bottom-2 left-2 text-[10px] font-bold px-2.5 py-0.5 rounded-md bg-black/75 text-white backdrop-blur-sm border border-white/10 z-10">
+                            <span id="modalLabelBath" class="absolute bottom-1.5 left-1.5 text-[9px] font-bold px-2 py-0.5 rounded bg-black/75 text-white backdrop-blur-sm border border-white/10 z-10">
                                 🚿 Kamar Mandi Dalam
                             </span>
                         </div>
                     </div>
-                    <div class="sm:col-span-7 space-y-3">
-                        <h4 class="text-sm font-bold uppercase tracking-wider text-kostay-secondary">Deskripsi & Fasilitas Kamar:</h4>
-                        <p id="modalDesc" class="text-xs sm:text-sm text-kostay-subtext leading-relaxed"></p>
-                        <div id="modalChips" class="flex flex-wrap gap-1.5 pt-1"></div>
+                    <div class="sm:col-span-8 space-y-2.5">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-kostay-secondary">Deskripsi & Fasilitas Kamar:</h4>
+                        <p id="modalDesc" class="text-xs leading-relaxed text-kostay-subtext"></p>
+                        <div id="modalChips" class="flex flex-wrap gap-1.5 pt-0.5"></div>
                     </div>
                 </div>
 
                 <!-- SECTION: DAFTAR NOMOR KAMAR & STATUS KOSONG -->
-                <div class="pt-4 border-t border-kostay-cardBorder">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <div class="pt-3 border-t border-kostay-cardBorder">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
                         <div>
-                            <h4 class="text-base font-bold text-white flex items-center gap-2">
+                            <h4 class="text-sm font-bold text-white flex flex-wrap items-center gap-1.5">
                                 <span>Daftar Nomor Kamar</span>
-                                <span class="text-xs font-normal text-kostay-subtext">(Klik kamar kosong untuk memilih)</span>
+                                <span class="text-[11px] font-normal text-kostay-subtext">(Klik kamar kosong untuk memilih)</span>
                             </h4>
                         </div>
                         <!-- Legend Status -->
-                        <div class="flex items-center gap-3 text-[11px] text-kostay-subtext">
-                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Kosong</span>
-                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-600"></span> Terisi</span>
-                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Perbaikan</span>
+                        <div class="flex items-center gap-3 text-[11px] text-kostay-subtext shrink-0">
+                            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Kosong</span>
+                            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-slate-600"></span> Terisi</span>
+                            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Perbaikan</span>
                         </div>
                     </div>
 
                     <!-- Room Badges Grid -->
-                    <div id="roomBadgesGrid" class="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 gap-3">
+                    <div id="roomBadgesGrid" class="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 gap-2">
                         <!-- Populated by JS -->
                     </div>
                 </div>
 
                 <!-- Selected Room Alert / Info -->
-                <div id="selectedRoomBox" class="p-4 rounded-2xl bg-kostay-surface border border-kostay-primary/40 flex items-center justify-between">
+                <div id="selectedRoomBox" class="px-4 py-3 rounded-xl bg-kostay-surface border border-kostay-primary/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
-                        <p class="text-xs text-kostay-subtext">Kamar yang Anda Pilih:</p>
-                        <p id="selectedRoomText" class="text-base font-extrabold text-white">Belum memilih (Silakan klik salah satu kamar hijau)</p>
+                        <p class="text-[11px] text-kostay-subtext">Kamar yang Anda Pilih:</p>
+                        <p id="selectedRoomText" class="text-xs sm:text-sm font-extrabold text-white">Belum memilih (Silakan klik salah satu kamar hijau)</p>
                     </div>
-                    <span class="text-xs font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-3 py-1 rounded-full">
+                    <span class="text-[11px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 rounded-full self-start sm:self-auto shrink-0">
                         Status: Siap Huni
                     </span>
                 </div>
             </div>
 
             <!-- Modal Footer -->
-            <div class="p-6 bg-kostay-surface border-t border-kostay-cardBorder flex flex-col sm:flex-row items-center justify-between gap-4">
-                <p class="text-xs text-kostay-subtext text-center sm:text-left">
+            <div class="px-5 py-3.5 sm:px-6 sm:py-4 bg-kostay-surface border-t border-kostay-cardBorder flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
+                <p class="text-[11px] text-kostay-subtext text-center sm:text-left">
                     Pengelola akan segera mengonfirmasi ketersediaan kamar yang Anda pilih.
                 </p>
-                <a id="btnBookingWA" href="#" target="_blank" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full text-sm font-extrabold bg-kostay-primary text-kostay-neutral hover:bg-kostay-primaryHover shadow-lg shadow-kostay-primary/25 transition-all">
+                <a id="btnBookingWA" href="#" target="_blank" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-extrabold bg-kostay-primary text-kostay-neutral hover:bg-kostay-primaryHover shadow-lg shadow-kostay-primary/25 transition-all shrink-0">
                     <svg class="w-4 h-4 text-emerald-950" fill="currentColor" viewBox="0 0 24 24">
                         <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.771-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86.174.086.275.072.376-.044.101-.116.433-.506.549-.68.116-.173.231-.145.39-.086s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.099.824z"/>
                     </svg>
@@ -628,8 +628,6 @@
             </div>
         </div>
     </div>
-        </div>
-    </section>
 
     <!-- 5. KEUNTUNGAN SISTEM DIGITAL KOSTAY -->
     <section id="benefit" class="py-24 bg-kostay-surface border-y border-kostay-cardBorder/80 text-white relative overflow-hidden">
@@ -907,9 +905,9 @@
             modalLabelBath.textContent = labelBath;
             modalDesc.textContent = desc;
 
-            modalChips.innerHTML = chips.map(c => `<span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-kostay-surface text-kostay-subtext border border-kostay-cardBorder">${c}</span>`).join('');
+            modalChips.innerHTML = chips.map(c => `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-kostay-surface text-kostay-subtext border border-kostay-cardBorder">${c}</span>`).join('');
 
-            // Reset selection
+            // Reset selection & scroll position
             selectedRoomNumber = '';
             selectedBoxText.textContent = 'Belum memilih (Silakan klik salah satu kamar hijau di atas)';
             btnWA.href = `https://wa.me/6281234567890?text=Halo%20Pengelola%20koStay,%20saya%20ingin%20tanya%20sewa%20kamar%20${encodeURIComponent(typeName)}`;
@@ -919,19 +917,19 @@
             rooms.forEach(r => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = 'p-3 rounded-2xl flex flex-col items-center justify-center transition-all border text-center ';
+                btn.className = 'py-2 px-2 rounded-xl flex flex-col items-center justify-center transition-all border text-center ';
 
                 if (r.status === 'Tersedia') {
-                    btn.className += 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25 cursor-pointer hover:scale-105';
-                    btn.innerHTML = `<span class="font-bold text-sm text-white">${r.room_number}</span><span class="text-[9px] font-semibold text-emerald-400">Kosong</span>`;
+                    btn.className += 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25 cursor-pointer hover:scale-[1.03]';
+                    btn.innerHTML = `<span class="font-bold text-xs text-white">${r.room_number}</span><span class="text-[9px] font-semibold text-emerald-400">Kosong</span>`;
                     btn.onclick = () => selectRoom(r.room_number, typeName);
                 } else if (r.status === 'Terisi') {
                     btn.className += 'bg-slate-900/60 border-slate-800 text-slate-500 cursor-not-allowed opacity-60';
-                    btn.innerHTML = `<span class="font-bold text-sm">${r.room_number}</span><span class="text-[9px]">Terisi</span>`;
+                    btn.innerHTML = `<span class="font-bold text-xs">${r.room_number}</span><span class="text-[9px]">Terisi</span>`;
                     btn.disabled = true;
                 } else {
                     btn.className += 'bg-amber-500/10 border-amber-500/30 text-amber-400/80 cursor-not-allowed opacity-75';
-                    btn.innerHTML = `<span class="font-bold text-sm">${r.room_number}</span><span class="text-[9px]">Perbaikan</span>`;
+                    btn.innerHTML = `<span class="font-bold text-xs">${r.room_number}</span><span class="text-[9px]">Perbaikan</span>`;
                     btn.disabled = true;
                 }
 
@@ -942,15 +940,16 @@
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             document.body.classList.add('overflow-hidden');
+            document.getElementById('roomModalBody').scrollTop = 0;
         }
 
         function selectRoom(num, typeName) {
             selectedRoomNumber = num;
-            document.querySelectorAll('#roomBadgesGrid button').forEach(b => b.classList.remove('ring-2', 'ring-kostay-primary', 'scale-105'));
+            document.querySelectorAll('#roomBadgesGrid button').forEach(b => b.classList.remove('ring-2', 'ring-kostay-primary', 'scale-[1.03]'));
 
             const target = document.getElementById(`room-btn-${num}`);
             if (target) {
-                target.classList.add('ring-2', 'ring-kostay-primary', 'scale-105');
+                target.classList.add('ring-2', 'ring-kostay-primary', 'scale-[1.03]');
             }
 
             document.getElementById('selectedRoomText').innerHTML = `<span class="text-kostay-primary font-bold">Kamar ${num}</span> (${typeName}) — Siap Dipesan`;
@@ -963,6 +962,12 @@
             modal.classList.remove('flex');
             document.body.classList.remove('overflow-hidden');
         }
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !document.getElementById('roomModal').classList.contains('hidden')) {
+                closeRoomModal();
+            }
+        });
     </script>
 
 </body>
