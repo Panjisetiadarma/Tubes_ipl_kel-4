@@ -103,13 +103,26 @@
 
                     @if ($complaint->photo_path)
                         <div class="pt-2">
-                            <a href="{{ asset('storage/' . $complaint->photo_path) }}" target="_blank" class="inline-block">
-                                <img
-                                    src="{{ asset('storage/' . $complaint->photo_path) }}"
-                                    alt="Lampiran keluhan {{ $complaint->title }}"
-                                    class="h-28 w-44 object-cover rounded-xl border border-kostay-cardBorder hover:border-kostay-primary transition-colors"
+                            @if (str_ends_with(strtolower($complaint->photo_path), '.pdf'))
+                                <a
+                                    href="{{ asset('storage/' . $complaint->photo_path) }}"
+                                    target="_blank"
+                                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-kostay-surface border border-kostay-cardBorder hover:border-kostay-primary text-xs font-semibold text-kostay-tertiary transition-colors"
                                 >
-                            </a>
+                                    <svg class="w-4 h-4 text-kostay-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                                    </svg>
+                                    <span>Lihat Lampiran Bukti (PDF)</span>
+                                </a>
+                            @else
+                                <a href="{{ asset('storage/' . $complaint->photo_path) }}" target="_blank" class="inline-block">
+                                    <img
+                                        src="{{ asset('storage/' . $complaint->photo_path) }}"
+                                        alt="Lampiran keluhan {{ $complaint->title }}"
+                                        class="h-28 w-44 object-cover rounded-xl border border-kostay-cardBorder hover:border-kostay-primary transition-colors"
+                                    >
+                                </a>
+                            @endif
                         </div>
                     @endif
                 </article>

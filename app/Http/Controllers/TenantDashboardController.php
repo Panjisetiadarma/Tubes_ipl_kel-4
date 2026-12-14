@@ -11,10 +11,24 @@ use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class TenantDashboardController extends Controller
 {
+    /**
+     * Pilihan jenis pengajuan yang tersedia untuk penghuni.
+     *
+     * @var list<string>
+     */
+    private const SUBMISSION_TYPES = [
+        'Pengajuan Keterlambatan Pembayaran',
+        'Perpanjangan Waktu Pembayaran',
+        'Pengajuan Perbaikan Kamar',
+        'Pengajuan Pindah Kamar',
+        'Pengajuan Izin Keluar / Pindah Kost',
+        'Pengajuan Lainnya',
+    ];
     /**
      * Halaman Beranda Dashboard Penghuni.
      */
@@ -258,6 +272,62 @@ class TenantDashboardController extends Controller
         ]);
 
         return back()->with('success', 'Tiket keluhan berhasil dikirim dan akan segera ditindaklanjuti.');
+    }
+
+    /**
+     * Halaman form Ajukan Pengajuan dari dashboard penghuni.
+     */
+    public function createRequest(Request $request): View
+    {
+        $user = $request->user();
+        $context = $this->buildTenantContext($user);
+
+        return view('tenant.request-form', array_merge($context, [
+            'submissionTypes' => self::SUBMISSION_TYPES,
+        ]));
+    }
+
+    /**
+     * Simpan pengajuan baru beserta bukti lampiran ke daftar keluhan/pengajuan.
+     */
+    public function storeRequest(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        $contract = $this->resolveActiveContract($user);
+
+        if (! $contract) {
+            return back()
+                ->withInput()
+                ->with('error', 'Anda belum memiliki kontrak kamar aktif untuk mengirim pengajuan.');
+        }
+
+        $validated = $request->validate([
+            'submission_type' => ['required', 'string', Rule::in(self::SUBMISSION_TYPES)],
+            'description' => ['required', 'string', 'max:2000'],
+            'proof_file' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
+        ], [
+            'submission_type.required' => 'Jenis pengajuan wajib dipilih.',
+            'submission_type.in' => 'Jenis pengajuan yang dipilih tidak valid.',
+            'description.required' => 'Deskripsi pengajuan wajib diisi.',
+            'proof_file.required' => 'Bukti pengajuan wajib diunggah.',
+            'proof_file.mimes' => 'Format bukti harus berupa JPG, PNG, atau PDF.',
+            'proof_file.max' => 'Ukuran file bukti maksimal 5 MB.',
+        ]);
+
+        $proofPath = $request->file('proof_file')->store('complaints', 'public');
+
+        Complaint::create([
+            'user_id' => $user->id,
+            'room_id' => $contract->room_id,
+            'title' => $validated['submission_type'],
+            'description' => $validated['description'],
+            'photo_path' => $proofPath,
+            'status' => 'Diajukan',
+        ]);
+
+        return redirect()
+            ->route('tenant.complaints.index')
+            ->with('success', "Pengajuan \"{$validated['submission_type']}\" berhasil dikirim dan dapat dipantau di menu Keluhan.");
     }
 
     /**

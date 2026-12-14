@@ -92,7 +92,7 @@
         <!-- Sidebar Navigation -->
         <nav class="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto">
             @php
-                $isBeranda = request()->routeIs('tenant.dashboard');
+                $isBeranda = request()->routeIs('tenant.dashboard') || request()->routeIs('tenant.requests.*');
                 $isTagihan = request()->routeIs('tenant.invoices.*') || request()->routeIs('tenant.payments.*');
                 $isKeluhan = request()->routeIs('tenant.complaints.*');
             @endphp

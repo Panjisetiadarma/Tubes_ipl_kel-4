@@ -39,6 +39,8 @@ Route::middleware(['auth', 'role:tenant'])->prefix('dashboard')->name('tenant.')
     Route::post('/tagihan/{invoice}/bayar', [TenantDashboardController::class, 'payInvoice'])->name('invoices.pay');
     Route::get('/keluhan', [TenantDashboardController::class, 'complaints'])->name('complaints.index');
     Route::post('/keluhan', [TenantDashboardController::class, 'storeComplaint'])->name('complaints.store');
+    Route::get('/pengajuan', [TenantDashboardController::class, 'createRequest'])->name('requests.create');
+    Route::post('/pengajuan', [TenantDashboardController::class, 'storeRequest'])->name('requests.store');
 });
 
 // Owner/Admin Dashboard Routes (Protected by auth & role:admin)

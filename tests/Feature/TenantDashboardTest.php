@@ -63,6 +63,7 @@ class TenantDashboardTest extends TestCase
         $this->get('/dashboard')->assertRedirect('/login');
         $this->get('/dashboard/tagihan')->assertRedirect('/login');
         $this->get('/dashboard/keluhan')->assertRedirect('/login');
+        $this->get('/dashboard/pengajuan')->assertRedirect('/login');
     }
 
     public function test_tenant_can_login_and_view_beranda_dashboard(): void
@@ -281,5 +282,59 @@ class TenantDashboardTest extends TestCase
             'invoice_id' => $invoice->id,
             'payment_method' => 'QRIS',
         ]);
+    }
+
+    public function test_tenant_can_view_and_submit_request_form(): void
+    {
+        Storage::fake('public');
+        ['tenant' => $tenant, 'room' => $room] = $this->createTenantWithContract();
+
+        $this->actingAs($tenant)
+            ->get('/dashboard/pengajuan')
+            ->assertStatus(200)
+            ->assertSee('Ajukan Pengajuan')
+            ->assertSee('Pengajuan Keterlambatan Pembayaran')
+            ->assertSee('Perpanjangan Waktu Pembayaran')
+            ->assertSee('Pengajuan Perbaikan Kamar')
+            ->assertSee('Pengajuan Pindah Kamar')
+            ->assertSee('Pengajuan Izin Keluar / Pindah Kost')
+            ->assertSee('Pengajuan Lainnya');
+
+        $pdf = UploadedFile::fake()->create('surat-pengajuan.pdf', 1024, 'application/pdf');
+
+        $response = $this->actingAs($tenant)->post('/dashboard/pengajuan', [
+            'submission_type' => 'Perpanjangan Waktu Pembayaran',
+            'description' => 'Mohon perpanjangan jatuh tempo hingga tanggal 15 karena jadwal gajian mundur.',
+            'proof_file' => $pdf,
+        ]);
+
+        $response->assertRedirect(route('tenant.complaints.index'));
+        $response->assertSessionHas('success');
+
+        $this->assertDatabaseHas('complaints', [
+            'user_id' => $tenant->id,
+            'room_id' => $room->id,
+            'title' => 'Perpanjangan Waktu Pembayaran',
+            'status' => 'Diajukan',
+        ]);
+
+        $this->actingAs($tenant)
+            ->get('/dashboard/keluhan')
+            ->assertStatus(200)
+            ->assertSee('Perpanjangan Waktu Pembayaran')
+            ->assertSee('Lihat Lampiran Bukti (PDF)');
+    }
+
+    public function test_request_form_validates_submission_type_and_proof_file(): void
+    {
+        Storage::fake('public');
+        ['tenant' => $tenant] = $this->createTenantWithContract();
+
+        $this->actingAs($tenant)
+            ->post('/dashboard/pengajuan', [
+                'submission_type' => 'Tipe Tidak Valid',
+                'description' => 'Uji validasi.',
+            ])
+            ->assertSessionHasErrors(['submission_type', 'proof_file']);
     }
 }

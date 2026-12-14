@@ -63,16 +63,15 @@
                     <p class="text-xs font-medium text-kostay-subtext">Pengajuan Tenggat Bayar</p>
                     <p class="text-base font-bold text-kostay-tertiary mt-1.5">Wajib sertakan bukti</p>
                 </div>
-                <button
-                    type="button"
-                    onclick="openPaymentModal({{ $featuredInvoice?->status === 'Belum Lunas' ? $featuredInvoice->id : 'null' }})"
-                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border border-kostay-primary/60 text-kostay-primary hover:bg-kostay-primary/10 transition-colors shrink-0 cursor-pointer"
+                <a
+                    href="{{ route('tenant.requests.create') }}"
+                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border border-kostay-primary/60 text-kostay-primary hover:bg-kostay-primary/10 transition-colors shrink-0"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                     </svg>
                     <span>Ajukan + Bukti</span>
-                </button>
+                </a>
             </div>
         </div>
     </section>
