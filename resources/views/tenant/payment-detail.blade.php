@@ -157,7 +157,7 @@
             <div>
                 <p class="font-bold text-white">Mode Contoh Pembayaran koStay</p>
                 <p class="text-xs text-kostay-subtext mt-0.5">
-                    Anda belum memiliki tagihan aktif di database. Tampilan di bawah memperlihatkan contoh alur pelacakan pembayaran, metode transfer/tunai, serta hasil akhir struk digital.
+                    Anda belum memiliki tagihan aktif di database. Tampilan di bawah memperlihatkan contoh alur pelacakan pembayaran, metode Transfer Bank / QRIS, serta hasil akhir struk digital.
                 </p>
             </div>
         </div>
@@ -219,7 +219,7 @@
                             @elseif ($status === 'Menunggu Verifikasi')
                                 Bukti terkirim, sedang diperiksa pengelola
                             @else
-                                Pilih metode bayar &amp; unggah bukti transfer/kas
+                                Pilih metode bayar &amp; unggah bukti transfer atau QRIS
                             @endif
                         </p>
                     </div>
@@ -354,7 +354,7 @@
             <div>
                 <h2 class="text-base sm:text-lg font-extrabold text-white">Pilih Metode Pembayaran</h2>
                 <p class="text-xs text-kostay-subtext mt-1">
-                    Pilih metode pembayaran di bawah untuk melihat nomor rekening contoh &amp; langkah pembayarannya.
+                    Pilih metode pembayaran Transfer Bank atau QRIS di bawah untuk melihat panduan &amp; contohnya.
                 </p>
             </div>
 
@@ -374,14 +374,14 @@
 
                 <button
                     type="button"
-                    id="tabCashBtn"
-                    onclick="selectPaymentMethod('Kas/Tunai')"
+                    id="tabQrisBtn"
+                    onclick="selectPaymentMethod('QRIS')"
                     class="py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer text-kostay-subtext hover:text-white"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4h6v6H4V4zm10 0h6v6h-6V4zM4 14h6v6H4v-6zm10 3h2m2 0h2m-6-3v2m4 2v2m-2 2h2"/>
                     </svg>
-                    <span>Kas / Tunai</span>
+                    <span>QRIS</span>
                 </button>
             </div>
 
@@ -441,39 +441,63 @@
                 </div>
             </div>
 
-            <!-- PANEL 2: KAS / TUNAI & CONTOH BAYAR LANGSUNG -->
-            <div id="panelCash" class="hidden space-y-4">
-                <div class="p-4 rounded-2xl bg-kostay-surface border border-kostay-secondary/45 space-y-3 text-xs">
-                    <div class="flex items-center justify-between">
+            <!-- PANEL 2: QRIS KOSTAY & CONTOH PEMBAYARAN -->
+            <div id="panelQris" class="hidden space-y-4">
+                <div class="p-4 rounded-2xl bg-kostay-surface border border-kostay-secondary/45 space-y-4">
+                    <div class="flex items-center justify-between gap-2">
                         <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-kostay-secondary/20 text-kostay-secondaryLight border border-kostay-secondary/40">
-                            Pembayaran Langsung
+                            QRIS Resmi {{ $paymentMethods['qris']['merchant_name'] }}
                         </span>
-                        <span class="text-[11px] font-semibold text-kostay-primary">Tanpa Biaya Admin</span>
+                        <a
+                            href="{{ asset($paymentMethods['qris']['image']) }}"
+                            download="QRIS-KOSTAY.jpg"
+                            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-bold bg-kostay-card hover:bg-kostay-cardHover text-kostay-primary border border-kostay-cardBorder transition-colors"
+                        >
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                            </svg>
+                            <span>Unduh QRIS</span>
+                        </a>
                     </div>
 
-                    <div class="space-y-1.5">
-                        <p class="text-sm font-bold text-white">Bayar Tunai ke Pengelola koStay</p>
-                        <p class="text-kostay-subtext leading-relaxed">
-                            Pembayaran langsung diterima di <strong class="text-kostay-tertiary">{{ $paymentMethods['cash']['location'] }}</strong> setiap hari pukul <strong class="text-kostay-tertiary">{{ $paymentMethods['cash']['hours'] }}</strong>.
+                    <!-- Gambar QRIS KOSTAY -->
+                    <div class="rounded-2xl overflow-hidden border border-kostay-cardBorder bg-kostay-neutral p-2">
+                        <img
+                            src="{{ asset($paymentMethods['qris']['image']) }}"
+                            alt="QRIS KOSTAY - Bisa Terima Semua Jenis Pembayaran"
+                            class="w-full max-w-[320px] mx-auto rounded-xl object-contain"
+                        >
+                    </div>
+
+                    <!-- Aplikasi Pendukung -->
+                    <div class="flex flex-wrap gap-1.5 justify-center">
+                        @foreach ($paymentMethods['qris']['supported_apps'] as $app)
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-kostay-neutral text-kostay-subtext border border-kostay-cardBorder">
+                                {{ $app }}
+                            </span>
+                        @endforeach
+                    </div>
+
+                    <!-- Contoh Panduan Bayar QRIS -->
+                    <div class="p-3.5 rounded-xl bg-kostay-neutral/75 border border-kostay-cardBorder space-y-2 text-xs">
+                        <p class="font-bold text-kostay-primary flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-kostay-primary"></span>
+                            Contoh Pembayaran QRIS
                         </p>
-                    </div>
-
-                    <div class="p-3 rounded-xl bg-kostay-neutral/70 border border-kostay-cardBorder space-y-1.5 text-[11px]">
-                        <div class="flex justify-between">
-                            <span class="text-kostay-subtext">Penerima</span>
-                            <span class="font-semibold text-white">{{ $paymentMethods['cash']['receiver'] }}</span>
+                        <div class="grid grid-cols-2 gap-y-1.5 text-[11px] pb-2 border-b border-kostay-cardBorder">
+                            <span class="text-kostay-subtext">Merchant QRIS</span>
+                            <span class="font-bold text-white text-right">{{ $paymentMethods['qris']['merchant_name'] }}</span>
+                            <span class="text-kostay-subtext">Nominal Scan</span>
+                            <span class="font-bold text-kostay-tertiary text-right">Rp {{ number_format($totalAmount, 0, ',', '.') }}</span>
+                            <span class="text-kostay-subtext">Referensi</span>
+                            <span class="font-mono font-bold text-kostay-secondaryLight text-right">{{ $invoiceCode }}</span>
                         </div>
-                        <div class="flex justify-between">
-                            <span class="text-kostay-subtext">Contoh Nominal</span>
-                            <span class="font-bold text-kostay-primary">Rp {{ number_format($totalAmount, 0, ',', '.') }}</span>
-                        </div>
+                        <ol class="list-decimal list-inside space-y-1 text-[11px] text-kostay-subtext leading-relaxed">
+                            <li>Buka aplikasi e-wallet atau m-Banking, lalu pilih menu <strong class="text-kostay-tertiary">Scan QRIS</strong>.</li>
+                            <li>Arahkan ke kode QR <strong class="text-kostay-tertiary">KOSTAY</strong> di atas dan masukkan nominal tepat.</li>
+                            <li>Simpan bukti pembayaran berhasil (screenshot), lalu unggah pada form di bawah.</li>
+                        </ol>
                     </div>
-
-                    <ol class="list-decimal list-inside space-y-1 text-kostay-subtext leading-relaxed">
-                        <li>Serahkan uang tunai kepada pengelola &amp; sebutkan kode <span class="font-mono text-kostay-tertiary">{{ $invoiceCode }}</span>.</li>
-                        <li>Minta nota/tanda terima kas bertanda tangan pengelola.</li>
-                        <li>Foto nota tersebut dan unggah di bawah agar status berubah menjadi terverifikasi.</li>
-                    </ol>
                 </div>
             </div>
 
@@ -600,22 +624,22 @@
             function selectPaymentMethod(method) {
                 const isTransfer = method === 'Transfer Bank';
                 const tabTransferBtn = document.getElementById('tabTransferBtn');
-                const tabCashBtn = document.getElementById('tabCashBtn');
+                const tabQrisBtn = document.getElementById('tabQrisBtn');
                 const panelTransfer = document.getElementById('panelTransferBank');
-                const panelCash = document.getElementById('panelCash');
+                const panelQris = document.getElementById('panelQris');
                 const hiddenInput = document.getElementById('selectedPaymentMethodInput');
                 const metaMethod = document.getElementById('metaPaymentMethod');
                 const receiptMethod = document.getElementById('receiptPaymentMethodText');
 
                 if (isTransfer) {
                     tabTransferBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-2 cursor-pointer bg-kostay-primary text-kostay-neutral shadow-md shadow-kostay-primary/20';
-                    tabCashBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer text-kostay-subtext hover:text-white';
+                    tabQrisBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer text-kostay-subtext hover:text-white';
                     panelTransfer.classList.remove('hidden');
-                    panelCash.classList.add('hidden');
+                    panelQris.classList.add('hidden');
                 } else {
-                    tabCashBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-2 cursor-pointer bg-kostay-primary text-kostay-neutral shadow-md shadow-kostay-primary/20';
+                    tabQrisBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-2 cursor-pointer bg-kostay-primary text-kostay-neutral shadow-md shadow-kostay-primary/20';
                     tabTransferBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer text-kostay-subtext hover:text-white';
-                    panelCash.classList.remove('hidden');
+                    panelQris.classList.remove('hidden');
                     panelTransfer.classList.add('hidden');
                 }
 

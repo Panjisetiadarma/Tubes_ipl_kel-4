@@ -219,7 +219,7 @@
             <div class="px-6 py-4 border-b border-kostay-cardBorder flex items-center justify-between">
                 <div>
                     <h3 class="text-base font-bold text-white">Kirim Bukti Pembayaran</h3>
-                    <p id="paymentModalSubtitle" class="text-xs text-kostay-subtext mt-0.5">Unggah bukti transfer atau pembayaran tunai Anda</p>
+                    <p id="paymentModalSubtitle" class="text-xs text-kostay-subtext mt-0.5">Unggah bukti transfer bank atau scan QRIS koStay Anda</p>
                 </div>
                 <button type="button" onclick="closePaymentModal()" class="p-1.5 rounded-lg text-kostay-subtext hover:text-white hover:bg-kostay-surface cursor-pointer">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -257,11 +257,12 @@
                             <select
                                 id="payment_method"
                                 name="payment_method"
+                                onchange="toggleModalQrisPreview(this.value)"
                                 required
                                 class="w-full px-3.5 py-2.5 rounded-xl bg-kostay-neutral border border-kostay-cardBorder text-sm text-white focus:outline-none focus:border-kostay-primary"
                             >
                                 <option value="Transfer Bank">Transfer Bank</option>
-                                <option value="Kas/Tunai">Kas/Tunai</option>
+                                <option value="QRIS">QRIS</option>
                             </select>
                         </div>
 
@@ -275,6 +276,21 @@
                                 required
                                 class="w-full px-3.5 py-2.5 rounded-xl bg-kostay-neutral border border-kostay-cardBorder text-sm text-white focus:outline-none focus:border-kostay-primary"
                             >
+                        </div>
+                    </div>
+
+                    <div id="modalQrisPreview" class="hidden p-3 rounded-xl bg-kostay-surface border border-kostay-secondary/40 flex items-center gap-3.5">
+                        <img
+                            src="{{ asset('images/payments/qris-kostay.jpg') }}"
+                            alt="QRIS KOSTAY"
+                            class="w-20 h-20 rounded-lg object-cover border border-kostay-cardBorder shrink-0"
+                        >
+                        <div class="min-w-0 text-xs space-y-1">
+                            <p class="font-bold text-kostay-tertiary">QRIS KOSTAY</p>
+                            <p class="text-[11px] text-kostay-subtext leading-relaxed">Scan via GoPay, OVO, DANA, ShopeePay, BCA, Mandiri, BRI, atau m-Banking lainnya.</p>
+                            <a href="{{ route('tenant.payments.guide') }}" class="inline-block text-[11px] font-semibold text-kostay-primary hover:underline">
+                                Perbesar QRIS &rarr;
+                            </a>
                         </div>
                     </div>
 
@@ -360,6 +376,12 @@
                 form.action = selectedOption.dataset.action;
                 subtitle.textContent = selectedOption.dataset.label;
             }
+        }
+
+        function toggleModalQrisPreview(method) {
+            const preview = document.getElementById('modalQrisPreview');
+            if (!preview) return;
+            preview.classList.toggle('hidden', method !== 'QRIS');
         }
     </script>
 

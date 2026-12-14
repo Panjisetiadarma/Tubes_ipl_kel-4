@@ -192,6 +192,10 @@ class TenantDashboardTest extends TestCase
             ->assertStatus(200)
             ->assertSee('Pelacakan Pembayaran')
             ->assertSee('Transfer Bank')
+            ->assertSee('QRIS')
+            ->assertSee('qris-kostay.jpg')
+            ->assertDontSee('Kas/Tunai')
+            ->assertDontSee('Kas / Tunai')
             ->assertSee('8240-5519-02')
             ->assertSee('STRUK-INV-202611-0001');
 
@@ -199,6 +203,8 @@ class TenantDashboardTest extends TestCase
             ->get("/dashboard/tagihan/{$invoice->id}")
             ->assertStatus(200)
             ->assertSee('INV-202611-0001')
+            ->assertSee('QRIS')
+            ->assertDontSee('Kas/Tunai')
             ->assertSee('Hasil Akhir: Struk Pembayaran');
 
         $admin = User::create([
@@ -245,5 +251,35 @@ class TenantDashboardTest extends TestCase
         $this->actingAs($otherTenant)
             ->get("/dashboard/tagihan/{$invoice->id}/struk")
             ->assertStatus(403);
+    }
+
+    public function test_tenant_can_pay_with_qris_and_cash_method_is_rejected(): void
+    {
+        Storage::fake('public');
+        ['tenant' => $tenant, 'invoice' => $invoice] = $this->createTenantWithContract();
+
+        $file = UploadedFile::fake()->create('bukti-qris.jpg', 200, 'image/jpeg');
+
+        $this->actingAs($tenant)
+            ->post("/dashboard/tagihan/{$invoice->id}/bayar", [
+                'payment_method' => 'Kas/Tunai',
+                'payment_date' => '2026-11-08',
+                'proof_file' => $file,
+            ])
+            ->assertSessionHasErrors('payment_method');
+
+        $this->actingAs($tenant)
+            ->post("/dashboard/tagihan/{$invoice->id}/bayar", [
+                'payment_method' => 'QRIS',
+                'payment_date' => '2026-11-08',
+                'proof_file' => $file,
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('payments', [
+            'invoice_id' => $invoice->id,
+            'payment_method' => 'QRIS',
+        ]);
     }
 }

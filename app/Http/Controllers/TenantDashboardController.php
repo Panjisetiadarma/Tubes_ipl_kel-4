@@ -176,11 +176,12 @@ class TenantDashboardController extends Controller
         }
 
         $validated = $request->validate([
-            'payment_method' => ['required', 'in:Transfer Bank,Kas/Tunai'],
+            'payment_method' => ['required', 'in:Transfer Bank,QRIS'],
             'payment_date' => ['required', 'date'],
             'proof_file' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
         ], [
             'payment_method.required' => 'Pilih metode pembayaran.',
+            'payment_method.in' => 'Metode pembayaran yang tersedia adalah Transfer Bank atau QRIS.',
             'payment_date.required' => 'Tanggal pembayaran wajib diisi.',
             'proof_file.required' => 'Unggah bukti pembayaran terlebih dahulu.',
             'proof_file.mimes' => 'Format bukti harus berupa JPG, PNG, atau PDF.',
@@ -381,10 +382,11 @@ class TenantDashboardController extends Controller
                     'tag' => 'Tersedia BRIVA / Transfer',
                 ],
             ],
-            'cash' => [
-                'location' => 'Pos Pengelola koStay (Lantai 1)',
-                'hours' => 'Senin – Minggu, 08.00 – 20.00 WIB',
-                'receiver' => 'Admin / Penjaga Kost koStay',
+            'qris' => [
+                'merchant_name' => 'KOSTAY',
+                'subtitle' => 'QR Code Standar Pembayaran Nasional (Bisa Terima Semua Jenis Pembayaran)',
+                'image' => 'images/payments/qris-kostay.jpg',
+                'supported_apps' => ['GoPay', 'OVO', 'DANA', 'ShopeePay', 'LinkAja', 'BCA', 'Mandiri', 'BRI', 'BNI', 'SeaBank'],
             ],
         ];
     }
