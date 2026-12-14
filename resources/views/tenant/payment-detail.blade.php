@@ -460,12 +460,12 @@
                         </a>
                     </div>
 
-                    <!-- Gambar QRIS KOSTAY -->
-                    <div class="rounded-2xl overflow-hidden border border-kostay-cardBorder bg-kostay-neutral p-2">
+                    <!-- Gambar QRIS koStay -->
+                    <div class="rounded-2xl overflow-hidden border border-kostay-cardBorder bg-kostay-neutral p-3">
                         <img
                             src="{{ asset($paymentMethods['qris']['image']) }}"
-                            alt="QRIS KOSTAY - Bisa Terima Semua Jenis Pembayaran"
-                            class="w-full max-w-[320px] mx-auto rounded-xl object-contain"
+                            alt="QRIS koStay - NMID {{ $paymentMethods['qris']['nmid'] }}"
+                            class="w-full max-w-[300px] mx-auto rounded-xl object-contain bg-white shadow-lg"
                         >
                     </div>
 
@@ -487,14 +487,16 @@
                         <div class="grid grid-cols-2 gap-y-1.5 text-[11px] pb-2 border-b border-kostay-cardBorder">
                             <span class="text-kostay-subtext">Merchant QRIS</span>
                             <span class="font-bold text-white text-right">{{ $paymentMethods['qris']['merchant_name'] }}</span>
+                            <span class="text-kostay-subtext">NMID</span>
+                            <span class="font-mono font-semibold text-kostay-tertiary text-right">{{ $paymentMethods['qris']['nmid'] }}</span>
                             <span class="text-kostay-subtext">Nominal Scan</span>
                             <span class="font-bold text-kostay-tertiary text-right">Rp {{ number_format($totalAmount, 0, ',', '.') }}</span>
                             <span class="text-kostay-subtext">Referensi</span>
                             <span class="font-mono font-bold text-kostay-secondaryLight text-right">{{ $invoiceCode }}</span>
                         </div>
                         <ol class="list-decimal list-inside space-y-1 text-[11px] text-kostay-subtext leading-relaxed">
-                            <li>Buka aplikasi e-wallet atau m-Banking, lalu pilih menu <strong class="text-kostay-tertiary">Scan QRIS</strong>.</li>
-                            <li>Arahkan ke kode QR <strong class="text-kostay-tertiary">KOSTAY</strong> di atas dan masukkan nominal tepat.</li>
+                            <li>Buka aplikasi e-wallet atau m-Banking berlogo <strong class="text-kostay-tertiary">QRIS</strong>.</li>
+                            <li>Scan kode QR <strong class="text-kostay-tertiary">koStay ({{ $paymentMethods['qris']['nmid'] }})</strong> di atas dan cek nominal tepat.</li>
                             <li>Simpan bukti pembayaran berhasil (screenshot), lalu unggah pada form di bawah.</li>
                         </ol>
                     </div>

@@ -93,8 +93,7 @@
         <nav class="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto">
             @php
                 $isBeranda = request()->routeIs('tenant.dashboard');
-                $isTagihan = request()->routeIs('tenant.invoices.*');
-                $isPembayaran = request()->routeIs('tenant.payments.*');
+                $isTagihan = request()->routeIs('tenant.invoices.*') || request()->routeIs('tenant.payments.*');
                 $isKeluhan = request()->routeIs('tenant.complaints.*');
             @endphp
 
@@ -121,16 +120,6 @@
                         {{ $unpaidInvoicesCount }}
                     </span>
                 @endif
-            </a>
-
-            <a href="{{ route('tenant.payments.guide') }}"
-               class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition-all {{ $isPembayaran ? 'bg-kostay-primary/15 text-kostay-primary border border-kostay-primary/30 font-semibold' : 'text-kostay-subtext hover:bg-kostay-card hover:text-kostay-tertiary border border-transparent font-medium' }}">
-                <span class="flex items-center gap-3">
-                    <svg class="w-4.5 h-4.5 {{ $isPembayaran ? 'text-kostay-primary' : 'text-kostay-subtext' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
-                    </svg>
-                    <span>Metode &amp; Struk</span>
-                </span>
             </a>
 
             <a href="{{ route('tenant.complaints.index') }}"
@@ -282,12 +271,12 @@
                     <div id="modalQrisPreview" class="hidden p-3 rounded-xl bg-kostay-surface border border-kostay-secondary/40 flex items-center gap-3.5">
                         <img
                             src="{{ asset('images/payments/qris-kostay.jpg') }}"
-                            alt="QRIS KOSTAY"
-                            class="w-20 h-20 rounded-lg object-cover border border-kostay-cardBorder shrink-0"
+                            alt="QRIS koStay"
+                            class="w-20 h-24 rounded-lg object-cover border border-kostay-cardBorder bg-white shrink-0"
                         >
                         <div class="min-w-0 text-xs space-y-1">
-                            <p class="font-bold text-kostay-tertiary">QRIS KOSTAY</p>
-                            <p class="text-[11px] text-kostay-subtext leading-relaxed">Scan via GoPay, OVO, DANA, ShopeePay, BCA, Mandiri, BRI, atau m-Banking lainnya.</p>
+                            <p class="font-bold text-kostay-tertiary">QRIS koStay (NMID: ID1026612122451)</p>
+                            <p class="text-[11px] text-kostay-subtext leading-relaxed">Satu QRIS untuk semua — scan via aplikasi berlogo QRIS (e-wallet atau m-Banking).</p>
                             <a href="{{ route('tenant.payments.guide') }}" class="inline-block text-[11px] font-semibold text-kostay-primary hover:underline">
                                 Perbesar QRIS &rarr;
                             </a>

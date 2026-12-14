@@ -383,8 +383,9 @@ class TenantDashboardController extends Controller
                 ],
             ],
             'qris' => [
-                'merchant_name' => 'KOSTAY',
-                'subtitle' => 'QR Code Standar Pembayaran Nasional (Bisa Terima Semua Jenis Pembayaran)',
+                'merchant_name' => 'koStay',
+                'nmid' => 'ID1026612122451',
+                'subtitle' => 'QR Code Standar Pembayaran Nasional (Satu QRIS Untuk Semua)',
                 'image' => 'images/payments/qris-kostay.jpg',
                 'supported_apps' => ['GoPay', 'OVO', 'DANA', 'ShopeePay', 'LinkAja', 'BCA', 'Mandiri', 'BRI', 'BNI', 'SeaBank'],
             ],
