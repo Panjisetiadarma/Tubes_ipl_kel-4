@@ -80,7 +80,11 @@ class AdminDashboardTest extends TestCase
         $response->assertSee('Keuangan');
         $response->assertSee('Keluhan');
         $response->assertSee('Profil');
-        $response->assertSee('aria-disabled="true"', false);
+        $response->assertDontSee('aria-disabled="true"', false);
+        $response->assertSee(route('admin.tenants.index'), false);
+        $response->assertSee(route('admin.finance.index'), false);
+        $response->assertSee(route('admin.complaints.index'), false);
+        $response->assertSee(route('admin.profile.index'), false);
         $response->assertSee('Kost koStay');
         $response->assertSee('Logout');
 
@@ -99,13 +103,14 @@ class AdminDashboardTest extends TestCase
         $response->assertSee('10 Eksklusif');
         $response->assertSee('2 status lain');
 
-        // Bagian utama dashboard & quick actions
+        // Bagian utama dashboard (tanpa 3 tombol navigasi cepat di bawah)
         $response->assertSee('Ringkasan Keluhan');
         $response->assertSee('Tagihan Belum Lunas');
         $response->assertSee('Keluhan Terbaru');
-        $response->assertSee('Kelola Penghuni');
-        $response->assertSee('Laporan Keuangan');
-        $response->assertSee('Tindak Lanjut Keluhan');
+        $response->assertDontSee('Kelola Penghuni');
+        $response->assertDontSee('Laporan Keuangan');
+        $response->assertDontSee('Tindak Lanjut Keluhan');
+        $response->assertDontSee('Data Contoh');
     }
 
     public function test_all_owner_subpages_render_and_admin_can_verify_invoice_and_update_complaint(): void
@@ -195,8 +200,12 @@ class AdminDashboardTest extends TestCase
 
         $this->actingAs($admin)->get('/admin/dashboard')->assertStatus(200)->assertSee('2 orang')->assertSee('Rp 1.550.000');
         $this->actingAs($admin)->get('/admin/penghuni')->assertStatus(200)->assertSee('Panji Setiadarma');
-        $this->actingAs($admin)->get('/admin/keuangan')->assertStatus(200)->assertSee('INV-202612-0001');
-        $this->actingAs($admin)->get('/admin/keluhan')->assertStatus(200)->assertSee('AC Kurang Dingin');
+        $this->actingAs($admin)->get('/admin/keuangan')->assertStatus(200)->assertSee('INV-202612-0001')->assertSee('INV-202612-0002');
+        $this->actingAs($admin)->get('/admin/keuangan?status=Terlambat')->assertStatus(200)->assertSee('INV-202612-0001')->assertDontSee('INV-202612-0002');
+        $this->actingAs($admin)->get('/admin/keuangan?status=Lunas')->assertStatus(200)->assertSee('INV-202612-0002')->assertDontSee('INV-202612-0001');
+        $this->actingAs($admin)->get('/admin/keluhan')->assertStatus(200)->assertSee('AC Kurang Dingin')->assertSee('Keran Bocor');
+        $this->actingAs($admin)->get('/admin/keluhan?status=Diajukan')->assertStatus(200)->assertSee('AC Kurang Dingin')->assertDontSee('Keran Bocor');
+        $this->actingAs($admin)->get('/admin/keluhan?status=Diproses')->assertStatus(200)->assertSee('Keran Bocor')->assertDontSee('AC Kurang Dingin');
         $this->actingAs($admin)->get('/admin/profil')->assertStatus(200)->assertSee('Ibu Sri Wahyuni');
 
         $this->actingAs($admin)

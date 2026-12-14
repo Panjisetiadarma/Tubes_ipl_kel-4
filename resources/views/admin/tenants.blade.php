@@ -57,7 +57,9 @@
                 <tbody class="divide-y divide-kostay-cardBorder/80">
                     @forelse ($tenantSummary['registeredTenants'] as $tenant)
                         @php
-                            $contract = $tenant->rentalContracts->sortByDesc('start_date')->first();
+                            $contract = $tenant->rentalContracts
+                                ->sortByDesc(fn ($item) => sprintf('%d-%s', $item->status === 'Aktif' ? 1 : 0, $item->start_date?->format('Y-m-d') ?? '0000-00-00'))
+                                ->first();
                         @endphp
                         <tr class="hover:bg-kostay-cardHover/60 transition-colors">
                             <td class="px-5 py-3.5">
@@ -85,6 +87,10 @@
                                     <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-kostay-secondary/20 text-kostay-secondaryLight border border-kostay-secondary/40">
                                         <span class="w-1.5 h-1.5 rounded-full bg-kostay-secondaryLight"></span>
                                         Aktif
+                                    </span>
+                                @elseif ($contract)
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-kostay-surface text-kostay-subtext border border-kostay-cardBorder">
+                                        {{ $contract->status }}
                                     </span>
                                 @else
                                     <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-kostay-primary/15 text-kostay-primary border border-kostay-primary/30">

@@ -148,11 +148,8 @@ class OwnerDashboardService
             ->orderBy('due_date')
             ->get();
 
-        // Jika database sudah memiliki data tagihan yang memadai (> 1 tagihan atau sudah ada yang lunas),
-        // gunakan 100% data database aktual.
-        $hasRichDatabaseFinance = $allInvoices->count() > 1 || $allInvoices->where('status', 'Lunas')->isNotEmpty();
-
-        if ($hasRichDatabaseFinance) {
+        // Gunakan 100% data database aktual apabila tabel tagihan sudah memiliki data.
+        if ($allInvoices->isNotEmpty()) {
             $latestPeriod = $allInvoices->first();
             $periodInvoices = $latestPeriod
                 ? $allInvoices->where('period_year', $latestPeriod->period_year)
@@ -196,7 +193,7 @@ class OwnerDashboardService
     {
         $dbComplaints = Complaint::with(['user', 'room'])->latest()->get();
 
-        if ($dbComplaints->count() > 1) {
+        if ($dbComplaints->isNotEmpty()) {
             $waiting = $dbComplaints->where('status', 'Diajukan')->count();
             $inProgress = $dbComplaints->where('status', 'Diproses')->count();
             $resolved = $dbComplaints->where('status', 'Selesai')->count();
@@ -222,11 +219,11 @@ class OwnerDashboardService
     public function getPendingComplaintsBadgeCount(): int
     {
         $dbComplaints = Complaint::all();
-        if ($dbComplaints->count() > 1) {
+        if ($dbComplaints->isNotEmpty()) {
             return $dbComplaints->where('status', 'Diajukan')->count();
         }
 
-        return 2;
+        return 0;
     }
 
     /**

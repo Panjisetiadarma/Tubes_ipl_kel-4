@@ -61,27 +61,41 @@
             ->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))
             ->implode('') ?: 'PK';
 
-        $isDashboard = request()->routeIs('admin.dashboard');
         $notifList = $notifications ?? [];
 
-        $placeholderMenus = [
+        $navMenus = [
+            [
+                'label' => 'Dashboard',
+                'route' => route('admin.dashboard'),
+                'active' => request()->routeIs('admin.dashboard'),
+                'badge' => 0,
+                'icon' => 'M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z',
+            ],
             [
                 'label' => 'Data Penghuni',
+                'route' => route('admin.tenants.index'),
+                'active' => request()->routeIs('admin.tenants.*'),
                 'badge' => 0,
                 'icon' => 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z',
             ],
             [
                 'label' => 'Keuangan',
+                'route' => route('admin.finance.index'),
+                'active' => request()->routeIs('admin.finance.*'),
                 'badge' => 0,
                 'icon' => 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z',
             ],
             [
                 'label' => 'Keluhan',
+                'route' => route('admin.complaints.index'),
+                'active' => request()->routeIs('admin.complaints.*'),
                 'badge' => (int) ($pendingComplaintsBadge ?? 0),
                 'icon' => 'M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z',
             ],
             [
                 'label' => 'Profil',
+                'route' => route('admin.profile.index'),
+                'active' => request()->routeIs('admin.profile.*'),
                 'badge' => 0,
                 'icon' => 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z',
             ],
@@ -127,35 +141,21 @@
 
         <!-- C. Menu Navigasi -->
         <nav aria-label="Navigasi Utama" class="flex-1 px-3 py-4 space-y-1.5">
-            <!-- Active Menu: Dashboard -->
-            <a href="{{ route('admin.dashboard') }}"
-               class="h-10 px-3.5 rounded-xl flex items-center justify-between text-sm transition-all {{ $isDashboard ? 'bg-kostay-primary/15 text-kostay-primary border border-kostay-primary/30 font-semibold' : 'text-kostay-subtext hover:bg-kostay-card hover:text-kostay-tertiary border border-transparent font-medium' }}">
-                <span class="flex items-center gap-3 min-w-0">
-                    <svg width="20" height="20" class="w-5 h-5 shrink-0 {{ $isDashboard ? 'text-kostay-primary' : 'text-kostay-secondary' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
-                    </svg>
-                    <span class="whitespace-nowrap">Dashboard</span>
-                </span>
-            </a>
-
-            <!-- Menu Placeholder (Nonaktif Konsisten) -->
-            @foreach ($placeholderMenus as $item)
-                <div role="menuitem"
-                     aria-disabled="true"
-                     title="Fitur {{ $item['label'] }} akan segera tersedia"
-                     class="h-10 px-3.5 rounded-xl flex items-center justify-between text-sm font-medium text-kostay-subtext/80 border border-transparent cursor-not-allowed select-none">
+            @foreach ($navMenus as $item)
+                <a href="{{ $item['route'] }}"
+                   class="h-10 px-3.5 rounded-xl flex items-center justify-between text-sm transition-all {{ $item['active'] ? 'bg-kostay-primary/15 text-kostay-primary border border-kostay-primary/30 font-semibold' : 'text-kostay-subtext hover:bg-kostay-card hover:text-kostay-tertiary border border-transparent font-medium' }}">
                     <span class="flex items-center gap-3 min-w-0">
-                        <svg width="20" height="20" class="w-5 h-5 shrink-0 text-kostay-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg width="20" height="20" class="w-5 h-5 shrink-0 {{ $item['active'] ? 'text-kostay-primary' : 'text-kostay-secondary' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $item['icon'] }}"/>
                         </svg>
                         <span class="whitespace-nowrap truncate">{{ $item['label'] }}</span>
                     </span>
                     @if ($item['badge'] > 0)
-                        <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-kostay-card text-kostay-primary border border-kostay-primary/30 shrink-0">
+                        <span class="px-2 py-0.5 rounded-md text-xs font-bold shrink-0 {{ $item['active'] ? 'bg-kostay-primary text-kostay-neutral' : 'bg-kostay-card text-kostay-primary border border-kostay-primary/30' }}">
                             {{ $item['badge'] }}
                         </span>
                     @endif
-                </div>
+                </a>
             @endforeach
         </nav>
 
@@ -218,7 +218,7 @@
                             <span class="text-[11px] font-semibold text-kostay-secondaryLight">{{ count($notifList) }} info</span>
                         </div>
                         @forelse ($notifList as $item)
-                            <div class="p-2.5 rounded-xl bg-kostay-surface mb-1 last:mb-0 border border-kostay-cardBorder">
+                            <a href="{{ $item['url'] }}" class="block p-2.5 rounded-xl bg-kostay-surface hover:bg-kostay-cardHover mb-1 last:mb-0 border border-kostay-cardBorder transition-colors">
                                 <div class="flex items-start gap-2.5">
                                     <span class="mt-1 w-2 h-2 rounded-full shrink-0 {{ $item['tone'] === 'warning' ? 'bg-kostay-primary' : 'bg-kostay-secondary' }}"></span>
                                     <div>
@@ -226,7 +226,7 @@
                                         <p class="text-[11px] text-kostay-subtext mt-0.5">{{ $item['subtitle'] }}</p>
                                     </div>
                                 </div>
-                            </div>
+                            </a>
                         @empty
                             <p class="px-2 py-4 text-center text-xs text-kostay-subtext">Semua tagihan dan keluhan terkendali.</p>
                         @endforelse
@@ -236,15 +236,15 @@
                 <div class="h-6 w-px bg-kostay-cardBorder hidden sm:block"></div>
 
                 <!-- Owner Profile -->
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-full bg-kostay-card text-kostay-tertiary flex items-center justify-center font-extrabold text-xs shrink-0 ring-2 ring-kostay-primary/60">
+                <a href="{{ route('admin.profile.index') }}" class="flex items-center gap-2.5 group">
+                    <div class="w-9 h-9 rounded-full bg-kostay-card text-kostay-tertiary flex items-center justify-center font-extrabold text-xs shrink-0 ring-2 ring-kostay-primary/60 group-hover:ring-kostay-primary transition-all">
                         {{ $ownerInitials }}
                     </div>
                     <div class="hidden sm:block text-left leading-tight">
-                        <p class="text-xs font-bold text-kostay-tertiary">{{ $ownerName }}</p>
+                        <p class="text-xs font-bold text-kostay-tertiary group-hover:text-kostay-primary transition-colors">{{ $ownerName }}</p>
                         <p class="text-[11px] font-medium text-kostay-secondaryLight mt-0.5">Pemilik Kost</p>
                     </div>
-                </div>
+                </a>
             </div>
         </header>
 

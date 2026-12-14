@@ -20,7 +20,7 @@
         </div>
         <div class="bg-kostay-card rounded-2xl border border-kostay-cardBorder p-4 sm:p-5 shadow-lg shadow-black/20">
             <p class="text-[11px] font-bold uppercase tracking-wider text-kostay-secondaryLight">Selesai</p>
-            <p class="mt-2 text-2xl font-extrabold text-kostay-tertiary tabular-nums">{{ $complaintSummary['resolved'] }}</p>
+            <p class="mt-2 text-2xl font-extrabold text-emerald-300 tabular-nums">{{ $complaintSummary['resolved'] }}</p>
         </div>
     </section>
 
@@ -38,7 +38,7 @@
                     Semua
                 </a>
                 <a href="{{ route('admin.complaints.index', ['status' => 'Diajukan']) }}"
-                   class="px-3 py-1.5 rounded-lg font-semibold border {{ $statusFilter === 'Diajukan' ? 'bg-kostay-primary text-kostay-neutral border-kostay-primary' : 'bg-kostay-surface text-kostay-subtext border-kostay-cardBorder hover:text-kostay-tertiary' }}">
+                   class="px-3 py-1.5 rounded-lg font-semibold border {{ in_array($statusFilter, ['Diajukan', 'Menunggu'], true) ? 'bg-kostay-primary text-kostay-neutral border-kostay-primary' : 'bg-kostay-surface text-kostay-subtext border-kostay-cardBorder hover:text-kostay-tertiary' }}">
                     Menunggu
                 </a>
                 <a href="{{ route('admin.complaints.index', ['status' => 'Diproses']) }}"
@@ -56,7 +56,7 @@
             @forelse ($complaints as $complaint)
                 @php
                     $badgeClass = match ($complaint['raw_status']) {
-                        'Selesai' => 'bg-kostay-secondary/20 text-kostay-secondaryLight border-kostay-secondary/40',
+                        'Selesai' => 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
                         'Diproses' => 'bg-kostay-secondary/15 text-kostay-secondaryLight border-kostay-secondary/35',
                         default => 'bg-kostay-primary/15 text-kostay-primary border-kostay-primary/30',
                     };

@@ -85,8 +85,12 @@ class AdminDashboardController extends Controller
         $statusFilter = trim((string) $request->query('status', ''));
 
         $complaints = collect($data['complaintSummary']['all']);
-        if ($statusFilter !== '') {
-            $complaints = $complaints->where('raw_status', $statusFilter)->values();
+        $normalizedFilter = match ($statusFilter) {
+            'Menunggu' => 'Diajukan',
+            default => $statusFilter,
+        };
+        if ($normalizedFilter !== '') {
+            $complaints = $complaints->where('raw_status', $normalizedFilter)->values();
         }
 
         return view('admin.complaints', array_merge($this->baseContext($request, $data), $data, [
