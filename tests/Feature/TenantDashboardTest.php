@@ -163,13 +163,20 @@ class TenantDashboardTest extends TestCase
         $this->actingAs($tenant)
             ->get('/dashboard/keluhan')
             ->assertStatus(200)
-            ->assertSee('Buat Tiket Keluhan Baru');
+            ->assertSee('Buat Tiket Keluhan Baru')
+            ->assertSee('Riwayat Keluhan Anda')
+            ->assertSee('Kerusakan Fasilitas Kamar')
+            ->assertSee('Air dan Kamar Mandi')
+            ->assertSee('Listrik dan Penerangan')
+            ->assertSee('Wi-Fi / Internet')
+            ->assertSee('Keamanan dan Ketertiban')
+            ->assertSee('Lainnya');
 
         $photo = UploadedFile::fake()->create('lampu.png', 200, 'image/png');
 
         $response = $this->actingAs($tenant)->post('/dashboard/keluhan', [
-            'title' => 'AC Kurang Dingin',
-            'description' => 'Suhu AC tidak turun di bawah 26 derajat sejak kemarin.',
+            'category' => 'Listrik dan Penerangan',
+            'description' => 'Lampu kamar mandi padam sejak kemarin malam.',
             'photo' => $photo,
         ]);
 
@@ -179,9 +186,21 @@ class TenantDashboardTest extends TestCase
         $this->assertDatabaseHas('complaints', [
             'user_id' => $tenant->id,
             'room_id' => $room->id,
-            'title' => 'AC Kurang Dingin',
+            'title' => 'Listrik dan Penerangan',
             'status' => 'Diajukan',
         ]);
+    }
+
+    public function test_complaint_requires_valid_category(): void
+    {
+        ['tenant' => $tenant] = $this->createTenantWithContract();
+
+        $this->actingAs($tenant)
+            ->post('/dashboard/keluhan', [
+                'category' => 'Kategori Tidak Valid',
+                'description' => 'Uji validasi kategori keluhan.',
+            ])
+            ->assertSessionHasErrors('category');
     }
 
     public function test_tenant_can_view_payment_methods_tracking_and_receipt(): void

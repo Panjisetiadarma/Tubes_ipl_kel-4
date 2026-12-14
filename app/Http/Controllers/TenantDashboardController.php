@@ -17,6 +17,20 @@ use Illuminate\View\View;
 class TenantDashboardController extends Controller
 {
     /**
+     * Pilihan kategori keluhan yang tersedia untuk penghuni.
+     *
+     * @var list<string>
+     */
+    private const COMPLAINT_CATEGORIES = [
+        'Kerusakan Fasilitas Kamar',
+        'Air dan Kamar Mandi',
+        'Listrik dan Penerangan',
+        'Wi-Fi / Internet – koneksi lambat atau tidak bisa digunakan.',
+        'Keamanan dan Ketertiban',
+        'Lainnya',
+    ];
+
+    /**
      * Pilihan jenis pengajuan yang tersedia untuk penghuni.
      *
      * @var list<string>
@@ -225,13 +239,19 @@ class TenantDashboardController extends Controller
         $user = $request->user();
         $context = $this->buildTenantContext($user);
 
-        $complaints = $user->complaints()
+        $allComplaints = $user->complaints()
             ->with('room')
             ->latest()
             ->get();
 
+        $showAll = $request->boolean('semua');
+        $complaints = $showAll ? $allComplaints : $allComplaints->take(5);
+
         return view('tenant.complaints', array_merge($context, [
             'complaints' => $complaints,
+            'totalComplaintsCount' => $allComplaints->count(),
+            'showAll' => $showAll,
+            'complaintCategories' => self::COMPLAINT_CATEGORIES,
         ]));
     }
 
@@ -248,13 +268,15 @@ class TenantDashboardController extends Controller
         }
 
         $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
+            'category' => ['required', 'string', Rule::in(self::COMPLAINT_CATEGORIES)],
             'description' => ['required', 'string', 'max:2000'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:4096'],
         ], [
-            'title.required' => 'Judul keluhan wajib diisi.',
-            'description.required' => 'Deskripsi kendala wajib diisi.',
+            'category.required' => 'Kategori keluhan wajib dipilih.',
+            'category.in' => 'Kategori keluhan yang dipilih tidak valid.',
+            'description.required' => 'Deskripsi keluhan wajib diisi.',
             'photo.image' => 'Lampiran harus berupa file gambar.',
+            'photo.mimes' => 'Format foto harus berupa JPG atau PNG.',
             'photo.max' => 'Ukuran foto maksimal 4 MB.',
         ]);
 
@@ -265,7 +287,7 @@ class TenantDashboardController extends Controller
         Complaint::create([
             'user_id' => $user->id,
             'room_id' => $contract->room_id,
-            'title' => $validated['title'],
+            'title' => $validated['category'],
             'description' => $validated['description'],
             'photo_path' => $photoPath,
             'status' => 'Diajukan',
