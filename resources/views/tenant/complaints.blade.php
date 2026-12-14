@@ -6,7 +6,7 @@
     <!-- Page Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="flex items-start gap-3.5">
-            <div class="w-10 h-10 rounded-xl bg-kostay-primary/15 border border-kostay-primary/30 text-kostay-primary flex items-center justify-center shrink-0">
+            <div class="w-11 h-11 rounded-xl bg-kostay-primary/15 border border-kostay-primary/30 text-kostay-primary flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"/>
                 </svg>
@@ -20,8 +20,8 @@
         </div>
 
         @if ($room)
-            <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-kostay-card border border-kostay-cardBorder text-xs font-semibold text-kostay-tertiary shrink-0 self-start sm:self-center">
-                <svg class="w-4 h-4 text-kostay-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-kostay-card border border-kostay-cardBorder text-xs font-semibold text-kostay-tertiary shrink-0 self-start sm:self-center shadow-sm">
+                <svg class="w-4 h-4 text-kostay-primary shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
                 </svg>
                 <span>Kamar {{ $room->room_number }} &middot; {{ $room->room_type }}</span>
@@ -33,7 +33,7 @@
         <!-- Left Column: Buat Tiket Keluhan Baru -->
         <section class="lg:col-span-5 bg-kostay-card border border-kostay-cardBorder rounded-2xl p-6 shadow-lg shadow-black/20">
             <div class="flex items-center gap-2.5">
-                <svg class="w-4.5 h-4.5 text-kostay-primary shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-5 h-5 text-kostay-primary shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
                 </svg>
                 <h2 class="text-base font-bold text-white">Buat Tiket Keluhan Baru</h2>
@@ -46,8 +46,8 @@
 
                     <!-- 1. Kategori Keluhan -->
                     <div>
-                        <label for="category" class="flex items-center gap-1.5 text-xs font-semibold text-kostay-tertiary mb-2">
-                            <svg class="w-3.5 h-3.5 text-kostay-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <label for="category" class="flex items-center gap-2 text-xs font-semibold text-kostay-tertiary mb-2">
+                            <svg class="w-4 h-4 text-kostay-primary shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
                             </svg>
                             <span>Kategori Keluhan <span class="text-kostay-primary">*</span></span>
@@ -74,8 +74,8 @@
 
                     <!-- 2. Deskripsi Keluhan -->
                     <div>
-                        <label for="description" class="flex items-center gap-1.5 text-xs font-semibold text-kostay-tertiary mb-2">
-                            <svg class="w-3.5 h-3.5 text-kostay-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <label for="description" class="flex items-center gap-2 text-xs font-semibold text-kostay-tertiary mb-2">
+                            <svg class="w-4 h-4 text-kostay-primary shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                             </svg>
                             <span>Deskripsi Keluhan <span class="text-kostay-primary">*</span></span>
@@ -92,8 +92,8 @@
 
                     <!-- 3. Foto Kondisi (Dashed Dropzone) -->
                     <div>
-                        <label class="flex items-center gap-1.5 text-xs font-semibold text-kostay-tertiary mb-2">
-                            <svg class="w-3.5 h-3.5 text-kostay-subtext" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <label class="flex items-center gap-2 text-xs font-semibold text-kostay-tertiary mb-2">
+                            <svg class="w-4 h-4 text-kostay-subtext shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
                             </svg>
@@ -131,7 +131,7 @@
                     <!-- Submit Button -->
                     <div class="pt-1">
                         <button type="submit" class="w-full py-3 rounded-xl text-sm font-extrabold bg-kostay-primary hover:bg-kostay-primaryHover text-kostay-neutral shadow-lg shadow-kostay-primary/20 transition-all inline-flex items-center justify-center gap-2 cursor-pointer">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
                             </svg>
                             <span>Kirim Keluhan</span>
@@ -203,7 +203,7 @@
                             $titleLower = mb_strtolower($complaint->title);
                         @endphp
 
-                        <article class="bg-kostay-neutral/55 border border-kostay-cardBorder rounded-xl p-4 space-y-3 hover:border-kostay-secondary/50 transition-colors">
+                        <article class="bg-kostay-neutral/55 border border-kostay-cardBorder rounded-xl p-4 space-y-2.5 hover:border-kostay-secondary/50 transition-colors">
                             <div class="flex items-start justify-between gap-3">
                                 <div class="flex items-start gap-3.5 min-w-0">
                                     <!-- Circular Status/Category Icon -->
@@ -244,7 +244,7 @@
                                         <h3 class="text-sm font-bold text-white truncate">{{ $complaint->title }}</h3>
                                         <p class="text-xs font-mono text-kostay-subtext mt-0.5">{{ $ticketCode }}</p>
                                         <p class="text-[11px] text-kostay-subtext mt-1 inline-flex items-center gap-1.5">
-                                            <svg class="w-3.5 h-3.5 text-kostay-subtext" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <svg class="w-3.5 h-3.5 text-kostay-subtext shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                                             </svg>
                                             <span>{{ $complaint->created_at->locale('id')->translatedFormat('j M Y') }} &middot; {{ $complaint->created_at->format('H:i') }}</span>
@@ -258,12 +258,12 @@
                                 </span>
                             </div>
 
-                            <p class="text-xs text-kostay-subtext leading-relaxed pl-[3.375rem]">
+                            <p class="text-xs text-kostay-subtext leading-relaxed pl-14">
                                 {{ $complaint->description }}
                             </p>
 
                             @if ($complaint->photo_path)
-                                <div class="pl-[3.375rem]">
+                                <div class="pl-14">
                                     @if (str_ends_with(strtolower($complaint->photo_path), '.pdf'))
                                         <a
                                             href="{{ asset('storage/' . $complaint->photo_path) }}"
@@ -312,6 +312,32 @@
                 sublabel.textContent = 'atau seret file ke sini';
                 dropzone.classList.remove('border-kostay-primary/70', 'bg-kostay-surface/60');
             }
+        }
+
+        const complaintDropzone = document.getElementById('complaintPhotoDropzone');
+        const complaintPhotoInput = document.getElementById('photo');
+
+        if (complaintDropzone && complaintPhotoInput) {
+            ['dragenter', 'dragover'].forEach((evt) => {
+                complaintDropzone.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    complaintDropzone.classList.add('border-kostay-primary', 'bg-kostay-surface/70');
+                });
+            });
+
+            ['dragleave', 'drop'].forEach((evt) => {
+                complaintDropzone.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    complaintDropzone.classList.remove('border-kostay-primary', 'bg-kostay-surface/70');
+                });
+            });
+
+            complaintDropzone.addEventListener('drop', (e) => {
+                if (e.dataTransfer && e.dataTransfer.files.length > 0) {
+                    complaintPhotoInput.files = e.dataTransfer.files;
+                    handleComplaintPhotoChange(complaintPhotoInput);
+                }
+            });
         }
     </script>
 @endpush

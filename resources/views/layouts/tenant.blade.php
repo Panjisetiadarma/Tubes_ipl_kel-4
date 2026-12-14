@@ -47,10 +47,10 @@
     @endphp
 
     <!-- Mobile Backdrop -->
-    <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-40 hidden lg:hidden"></div>
+    <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 hidden lg:hidden"></div>
 
     <!-- Left Sidebar -->
-    <aside id="tenantSidebar" class="fixed inset-y-0 left-0 z-50 w-68 bg-kostay-surface border-r border-kostay-cardBorder flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out" style="width: 16.5rem;">
+    <aside id="tenantSidebar" class="fixed inset-y-0 left-0 z-50 w-[16.5rem] bg-kostay-surface border-r border-kostay-cardBorder flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
         <!-- Brand Header -->
         <div class="px-5 py-5 flex items-center justify-between">
             <a href="{{ route('tenant.dashboard') }}" class="flex items-center gap-3 group">
@@ -100,7 +100,7 @@
             <a href="{{ route('tenant.dashboard') }}"
                class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition-all {{ $isBeranda ? 'bg-kostay-primary/15 text-kostay-primary border border-kostay-primary/30 font-semibold' : 'text-kostay-subtext hover:bg-kostay-card hover:text-kostay-tertiary border border-transparent font-medium' }}">
                 <span class="flex items-center gap-3">
-                    <svg class="w-4.5 h-4.5 {{ $isBeranda ? 'text-kostay-primary' : 'text-kostay-subtext' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-5 h-5 shrink-0 {{ $isBeranda ? 'text-kostay-primary' : 'text-kostay-subtext' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
                     </svg>
                     <span>Beranda</span>
@@ -110,7 +110,7 @@
             <a href="{{ route('tenant.invoices.index') }}"
                class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition-all {{ $isTagihan ? 'bg-kostay-primary/15 text-kostay-primary border border-kostay-primary/30 font-semibold' : 'text-kostay-subtext hover:bg-kostay-card hover:text-kostay-tertiary border border-transparent font-medium' }}">
                 <span class="flex items-center gap-3">
-                    <svg class="w-4.5 h-4.5 {{ $isTagihan ? 'text-kostay-primary' : 'text-kostay-subtext' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-5 h-5 shrink-0 {{ $isTagihan ? 'text-kostay-primary' : 'text-kostay-subtext' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                     </svg>
                     <span>Tagihan</span>
@@ -125,7 +125,7 @@
             <a href="{{ route('tenant.complaints.index') }}"
                class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition-all {{ $isKeluhan ? 'bg-kostay-primary/15 text-kostay-primary border border-kostay-primary/30 font-semibold' : 'text-kostay-subtext hover:bg-kostay-card hover:text-kostay-tertiary border border-transparent font-medium' }}">
                 <span class="flex items-center gap-3">
-                    <svg class="w-4.5 h-4.5 {{ $isKeluhan ? 'text-kostay-primary' : 'text-kostay-subtext' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-5 h-5 shrink-0 {{ $isKeluhan ? 'text-kostay-primary' : 'text-kostay-subtext' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"/>
                     </svg>
                     <span>Keluhan</span>
@@ -203,7 +203,7 @@
     </div>
 
     <!-- Reusable Payment Proof Upload Modal -->
-    <div id="paymentModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
+    <div id="paymentModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
         <div class="bg-kostay-card border border-kostay-cardBorder rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
             <div class="px-6 py-4 border-b border-kostay-cardBorder flex items-center justify-between">
                 <div>
