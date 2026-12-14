@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Complaint;
 use App\Models\Invoice;
+use App\Models\Payment;
 use App\Models\RentalContract;
 use App\Models\Room;
 use App\Models\User;
@@ -180,5 +181,69 @@ class TenantDashboardTest extends TestCase
             'title' => 'AC Kurang Dingin',
             'status' => 'Diajukan',
         ]);
+    }
+
+    public function test_tenant_can_view_payment_methods_tracking_and_receipt(): void
+    {
+        ['tenant' => $tenant, 'invoice' => $invoice] = $this->createTenantWithContract();
+
+        $this->actingAs($tenant)
+            ->get('/dashboard/pembayaran')
+            ->assertStatus(200)
+            ->assertSee('Pelacakan Pembayaran')
+            ->assertSee('Transfer Bank')
+            ->assertSee('8240-5519-02')
+            ->assertSee('STRUK-INV-202611-0001');
+
+        $this->actingAs($tenant)
+            ->get("/dashboard/tagihan/{$invoice->id}")
+            ->assertStatus(200)
+            ->assertSee('INV-202611-0001')
+            ->assertSee('Hasil Akhir: Struk Pembayaran');
+
+        $admin = User::create([
+            'name' => 'Admin koStay',
+            'email' => 'admin-verif@kostay.com',
+            'password' => Hash::make('password123'),
+            'phone_number' => '081234567890',
+            'role' => 'admin',
+        ]);
+
+        Payment::create([
+            'invoice_id' => $invoice->id,
+            'payment_date' => '2026-11-08 10:30:00',
+            'payment_method' => 'Transfer Bank',
+            'proof_file' => 'payments/bukti.jpg',
+            'verified_by' => $admin->id,
+        ]);
+        $invoice->update(['status' => 'Lunas']);
+
+        $this->actingAs($tenant)
+            ->get("/dashboard/tagihan/{$invoice->id}/struk")
+            ->assertStatus(200)
+            ->assertSee('LUNAS & TERVERIFIKASI')
+            ->assertSee('STRUK-INV-202611-0001')
+            ->assertSee('Admin koStay');
+    }
+
+    public function test_tenant_cannot_view_another_tenants_invoice_detail_or_receipt(): void
+    {
+        ['invoice' => $invoice] = $this->createTenantWithContract();
+
+        $otherTenant = User::create([
+            'name' => 'Siti Rahma',
+            'email' => 'siti-other@kostay.com',
+            'password' => Hash::make('password123'),
+            'phone_number' => '087712345678',
+            'role' => 'tenant',
+        ]);
+
+        $this->actingAs($otherTenant)
+            ->get("/dashboard/tagihan/{$invoice->id}")
+            ->assertStatus(403);
+
+        $this->actingAs($otherTenant)
+            ->get("/dashboard/tagihan/{$invoice->id}/struk")
+            ->assertStatus(403);
     }
 }

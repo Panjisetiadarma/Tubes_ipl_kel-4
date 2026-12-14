@@ -180,20 +180,28 @@
                     </a>
 
                     @if ($isUnpaid)
-                        <button
-                            type="button"
-                            onclick="openPaymentModal({{ $featuredInvoice->id }})"
-                            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-extrabold bg-kostay-primary hover:bg-kostay-primaryHover text-kostay-neutral shadow-lg shadow-kostay-primary/20 transition-all cursor-pointer"
-                        >
-                            <span>Bayar Sekarang</span>
-                            <span aria-hidden="true">&rarr;</span>
-                        </button>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <a
+                                href="{{ route('tenant.invoices.show', $featuredInvoice) }}"
+                                class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-kostay-surface hover:bg-kostay-cardHover text-kostay-tertiary border border-kostay-cardBorder transition-colors"
+                            >
+                                <span>Metode &amp; Struk</span>
+                            </a>
+                            <button
+                                type="button"
+                                onclick="openPaymentModal({{ $featuredInvoice->id }})"
+                                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-extrabold bg-kostay-primary hover:bg-kostay-primaryHover text-kostay-neutral shadow-lg shadow-kostay-primary/20 transition-all cursor-pointer"
+                            >
+                                <span>Bayar Sekarang</span>
+                                <span aria-hidden="true">&rarr;</span>
+                            </button>
+                        </div>
                     @else
                         <a
-                            href="{{ route('tenant.invoices.index') }}"
+                            href="{{ route('tenant.invoices.show', $featuredInvoice) }}"
                             class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold bg-kostay-sandMuted/20 hover:bg-kostay-sandMuted/30 text-kostay-tertiary border border-kostay-cardBorder transition-all"
                         >
-                            <span>Detail Pembayaran</span>
+                            <span>Detail &amp; Struk</span>
                             <span aria-hidden="true">&rarr;</span>
                         </a>
                     @endif

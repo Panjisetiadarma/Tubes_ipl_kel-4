@@ -32,7 +32,10 @@ Route::post('/logout', [AuthController::class, 'logout'])
 // Tenant Dashboard Routes (Protected by auth & role:tenant)
 Route::middleware(['auth', 'role:tenant'])->prefix('dashboard')->name('tenant.')->group(function () {
     Route::get('/', [TenantDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/pembayaran', [TenantDashboardController::class, 'paymentGuide'])->name('payments.guide');
     Route::get('/tagihan', [TenantDashboardController::class, 'invoices'])->name('invoices.index');
+    Route::get('/tagihan/{invoice}', [TenantDashboardController::class, 'showInvoice'])->name('invoices.show');
+    Route::get('/tagihan/{invoice}/struk', [TenantDashboardController::class, 'invoiceReceipt'])->name('invoices.receipt');
     Route::post('/tagihan/{invoice}/bayar', [TenantDashboardController::class, 'payInvoice'])->name('invoices.pay');
     Route::get('/keluhan', [TenantDashboardController::class, 'complaints'])->name('complaints.index');
     Route::post('/keluhan', [TenantDashboardController::class, 'storeComplaint'])->name('complaints.store');
