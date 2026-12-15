@@ -10,6 +10,8 @@
 - **2450081084** — Naila Putri Ramadhani
 - **2450081087** — Panji Setiadarma
 
+**Versi Dokumen:** v1.1 — 15 Des 2026 (disinkronkan dengan implementasi commit `8355c1d`)
+
 **Dokumen Referensi:**
 - *Software Requirements Specification (SRS)* — *KostPay / Kost Pondok Khasanah*
 - *Software Design Description (SDD)* — *KostPay / Kost Pondok Khasanah*
@@ -49,11 +51,16 @@ Tabel berikut mendokumentasikan penyesuaian resmi dari rancangan awal SRS/SDD ag
 | **Kapasitas & Tipe Kamar** | 15 kamar (`01`–`15`), tipe `Standar` / `VIP` (atau `Standar`, `VIP`, `VVIP`) | **30 kamar (`A01`–`A20` & `B01`–`B10`)**, 2 tipe: **`Standar`** (20 unit, Rp 1.550.000/bln) & **`Eksklusif`** (10 unit, Rp 2.000.000/bln) |
 | **Pembeda Fasilitas Utama** | Kamar mandi dalam, AC, Wi-Fi | Seluruh kamar memiliki **Kamar Mandi Dalam, Mini Dapur Pribadi, Exhaust Blower, Perabot Lengkap, dan WiFi 512 Mbps (Multi-AP Mesh)**. Pembeda utama: Tipe Standar memakai **Kipas Angin Dinding & Shower Reguler**, sedangkan Tipe Eksklusif dilengkapi **AC Inverter & Water Heater** |
 | **Autentikasi** | Login dengan email/nomor HP + issue session token API | Web Session Login (`email` + `password` + *Remember Me*) dengan Laravel Auth & middleware RBAC `EnsureRole` (`admin`, `tenant`) |
-| **Skema Kolom & Enum DB** | `role`: `pemilik/penghuni`; `invoices`: `base_amount` + `utility_fee` + `total_amount`, `unpaid/pending/paid`; `payments`: ada `amount_paid` & `status` | `role`: **`admin`/`tenant`**; `invoices`: **`invoice_code`, `period_month`, `period_year`, `amount_due`, `due_date`, status `Belum Lunas`/`Menunggu Verifikasi`/`Lunas`**; `payments`: **`payment_date`, `payment_method` (`Transfer Bank`/`Kas/Tunai`), `proof_file`, `verified_by`** |
+| **Skema Kolom & Enum DB** | `role`: `pemilik/penghuni`; `invoices`: `base_amount` + `utility_fee` + `total_amount`, `unpaid/pending/paid`; `payments`: ada `amount_paid` & `status` | `role`: **`admin`/`tenant`**; `invoices`: **`invoice_code`, `period_month`, `period_year`, `amount_due`, `due_date`, status `Belum Lunas`/`Menunggu Verifikasi`/`Lunas`**; `payments`: **`payment_date`, `payment_method` (`Transfer Bank`/`QRIS`, sejak migrasi `2026_12_14_000001`), `proof_file`, `verified_by`** |
 | **Unggah Bukti Bayar** | Format gambar maks. **2 MB** | Format **`JPG`, `JPEG`, `PNG`, atau `PDF` maksimal 4 MB** (`payments` disk `public`) |
 | **Keluhan Fasilitas** | Ada field kategori (`Kamar/Umum`), catatan teknisi, dan rating penghuni | Field aktual: **`title`, `description`, `photo_path` (opsional, JPG/PNG maks. 4 MB)**, dan `status` (`Diajukan`, `Diproses`, `Selesai`) |
 | **Showcase Publik (`/`)** | Foto bangunan, aturan jam malam, peta alamat interaktif | Hero showcase, 6 kartu fasilitas, **2 Card Pilihan Kamar** (foto kamar tidur & kamar mandi tepat di bawahnya), **Pop-up Modal Denah Nomor Kamar Real-time**, Keunggulan, FAQ, CTA WhatsApp, & Footer |
-| **Navigasi Admin & Fitur Lanjutan** | Seluruh CRUD kamar/kontrak/tagihan, penolakan bayar, kuitansi PDF, & export laporan PDF/Excel langsung aktif | Sub-halaman Penghuni, Keuangan (Verifikasi Lunas), Keluhan (Update Status), & Profil sudah aktif via Dashboard/Quick Actions; **sidebar menu sekunder masih placeholder (`aria-disabled`)** dan CRUD Kamar/Kontrak/Generate Invoice/Kuitansi PDF masuk **Backlog Fase Lanjutan** |
+| **Navigasi Admin & Fitur Lanjutan** | Seluruh CRUD kamar/kontrak/tagihan, penolakan bayar, kuitansi PDF, & export laporan PDF/Excel langsung aktif | **Diperbarui 15 Des 2026:** kelima menu sidebar admin sudah aktif; sub-halaman Penghuni, Keuangan, Keluhan, & Profil dapat diakses langsung. Struk pembayaran digital siap cetak sudah tersedia. CRUD Kamar/Kontrak/Generate Invoice, pratinjau & penolakan bukti bayar, serta export PDF/Excel masih **Backlog Fase Lanjutan** |
+| **Metode Pembayaran** | Transfer bank manual | **`Transfer Bank` & `QRIS`** (`payments.payment_method`); metode `Kas/Tunai` dihapus pada migrasi `2026_12_14_000001` |
+| **Panduan & Tracking Pembayaran** | Tidak dirancang pada SRS/SDD | **`/dashboard/pembayaran`** — panduan metode bayar, tracking status tagihan, daftar seluruh tagihan, dan mode demo bila belum ada tagihan |
+| **Struk Pembayaran Digital** | Kuitansi PDF (belum ada di v1.0) | **`/dashboard/tagihan/{invoice}/struk`** — struk siap cetak (CSS `@media print`), kode `STRUK-<invoice_code>` |
+| **Form Pengajuan Penghuni** | Hanya tiket keluhan fasilitas | **`/dashboard/pengajuan`** — 6 jenis pengajuan (keterlambatan bayar s.d. izin keluar/pindah kost) yang tersimpan ke tabel `complaints` |
+| **Kategori Keluhan** | Field kategori `Kamar/Umum`, catatan teknisi, rating penghuni | **6 kategori tetap** (Kerusakan Fasilitas Kamar, Air dan Kamar Mandi, Listrik dan Penerangan, Wi-Fi/Internet, Keamanan dan Ketertiban, Lainnya) disimpan pada kolom `title`; catatan teknisi & rating belum ada |
 
 ---
 
@@ -77,6 +84,9 @@ Sistem membagi pengguna menjadi **3 tingkat akses**:
 | Mengakses Beranda Penghuni (`/dashboard`) | ❌ | ✅ | ❌ *(redirect ke `/`)* |
 | Melihat Tagihan Pribadi & Unggah Bukti Bayar | ❌ | ✅ *(milik sendiri)* | ❌ |
 | Mengajukan & Memantau Tiket Keluhan Pribadi | ❌ | ✅ | ❌ |
+| Memantau Panduan Pembayaran & Tracking Tagihan (`/dashboard/pembayaran`) | ❌ | ✅ | ❌ |
+| Melihat Detail Tagihan & Struk Digital (`/dashboard/tagihan/{invoice}`, `/struk`) | ❌ | ✅ *(milik sendiri)* | ❌ |
+| Mengirim Form Pengajuan Penghuni (`/dashboard/pengajuan`) | ❌ | ✅ | ❌ |
 | Melihat Dashboard Rekapitulasi Properti (`/admin/dashboard`) | ❌ | ❌ *(redirect ke `/dashboard`)* | ✅ |
 | Melihat Daftar Penghuni & Peta Kamar (`/admin/penghuni`) | ❌ | ❌ | ✅ |
 | Verifikasi Tagihan Menjadi Lunas (`/admin/keuangan`) | ❌ | ❌ | ✅ |
@@ -146,18 +156,43 @@ Sistem membagi pengguna menjadi **3 tingkat akses**:
   3. **Unggah Bukti Pembayaran (`POST /dashboard/tagihan/{invoice}/bayar`):**
      - Validasi otorisasi ketat: hanya pemilik kontrak tagihan bersangkutan yang diizinkan membayar (jika bukan pemiliknya, sistem mengembalikan **HTTP 403**).
      - Menolak pembayaran ulang apabila status tagihan sudah `Lunas` atau `Menunggu Verifikasi`.
-     - Input wajib: `payment_method` (`Transfer Bank` atau `Kas/Tunai`), `payment_date` (`date`), dan `proof_file` (`jpg`, `jpeg`, `png`, `pdf`, maks. **4 MB**).
+     - Input wajib: `payment_method` (`Transfer Bank` atau `QRIS`), `payment_date` (`date`), dan `proof_file` (`jpg`, `jpeg`, `png`, `pdf`, maks. **4 MB**). Metode `Kas/Tunai` sudah dihapus sejak migrasi 14 Des 2026, sehingga hanya `Transfer Bank` dan `QRIS` yang valid.
      - File disimpan di `storage/app/public/payments`, membuat baris baru pada tabel `payments` (`verified_by = null`), dan mengubah `invoices.status` menjadi **`Menunggu Verifikasi`**.
 
 #### **PRD-TEN-03 — Tiket Keluhan & Perbaikan Fasilitas (`/dashboard/keluhan`)**
 - **Status:** ✅ Sudah Diimplementasikan (`TenantDashboardController::complaints`, `TenantDashboardController::storeComplaint`, `tenant/complaints.blade.php`)
 - **Aktor:** Penghuni Kost (`tenant`)
 - **Spesifikasi Fungsional:**
-  1. Penghuni dengan kontrak aktif dapat mengisi formulir keluhan: `title` (maks. 255 karakter), `description` (maks. 2000 karakter), dan `photo` opsional (`jpg`, `jpeg`, `png`, maks. **4 MB** disimpan pada `storage/app/public/complaints`).
+  1. Penghuni dengan kontrak aktif dapat mengisi formulir keluhan: `category` **wajib** dipilih dari 6 kategori resmi (Kerusakan Fasilitas Kamar, Air dan Kamar Mandi, Listrik dan Penerangan, Wi-Fi/Internet, Keamanan dan Ketertiban, Lainnya) yang divalidasi dengan `Rule::in()` lalu disimpan ke kolom `title`; `description` (maks. 2000 karakter); dan `photo` opsional (`jpg`, `jpeg`, `png`, maks. **4 MB** disimpan pada `storage/app/public/complaints`).
   2. Sistem mengikat keluhan secara otomatis ke `user_id` pelapor dan `room_id` dari kontrak aktif dengan status awal **`Diajukan`**. Jika penghuni belum memiliki kontrak aktif, form disembunyikan dan sistem menampilkan pesan informasi.
   3. Kolom kanan menampilkan daftar riwayat tiket keluhan milik penghuni tersebut beserta badge status **`Diajukan`**, **`Diproses`**, atau **`Selesai`**.
 
 ---
+
+#### **PRD-TEN-04 — Panduan Metode Pembayaran & Tracking Tagihan (`/dashboard/pembayaran`)** ✅
+- **Status:** ✅ Sudah Diimplementasikan (`TenantDashboardController::paymentGuide`, `tenant/payment-detail.blade.php`)
+- **Aktor:** Penghuni Kost (`tenant`)
+- **Spesifikasi Fungsional:**
+  1. Menampilkan panduan metode pembayaran resmi (**Transfer Bank** dan **QRIS**) beserta instruksi dan penanda metode aktif.
+  2. Kartu tracking status tagihan (`Belum Lunas`, `Menunggu Verifikasi`, `Lunas`) untuk seluruh tagihan milik penghuni, diurutkan periode terbaru.
+  3. Apabila penghuni belum memiliki tagihan sama sekali, halaman berjalan pada `isDemoMode` dan menampilkan contoh tagihan agar tetap informatif.
+
+#### **PRD-TEN-05 — Detail Tagihan & Struk Pembayaran Digital (`/dashboard/tagihan/{invoice}`, `/struk`)** ✅
+- **Status:** ✅ Sudah Diimplementasikan (`showInvoice`, `invoiceReceipt`, `tenant/payment-detail.blade.php`, `tenant/receipt.blade.php`, `tenant/partials/receipt-card.blade.php`)
+- **Aktor:** Penghuni Kost (`tenant`)
+- **Spesifikasi Fungsional:**
+  1. Kartu detail per tagihan: periode, kode invoice, nominal, tenggat, sisa hari, rincian biaya, metode pembayaran, serta riwayat pembayaran dan nama verifikator.
+  2. Halaman struk `STRUK-<invoice_code>` dengan tata letak siap cetak: CSS `@media print` menyembunyikan sidebar, topbar, dan tombol aksi; pengguna dapat menyimpannya sebagai PDF melalui dialog cetak browser.
+  3. Otorisasi ketat: tagihan milik penghuni lain menghasilkan **HTTP 403**, baik pada halaman detail maupun struk (`test_tenant_cannot_view_another_tenants_invoice_detail_or_receipt`).
+
+#### **PRD-TEN-06 — Form Pengajuan Penghuni (`/dashboard/pengajuan`)** ✅
+- **Status:** ✅ Sudah Diimplementasikan (`createRequest`, `storeRequest`, `tenant/request-form.blade.php`)
+- **Aktor:** Penghuni Kost (`tenant`)
+- **Spesifikasi Fungsional:**
+  1. Enam jenis pengajuan: *Pengajuan Keterlambatan Pembayaran*, *Perpanjangan Waktu Pembayaran*, *Pengajuan Perbaikan Kamar*, *Pengajuan Pindah Kamar*, *Pengajuan Izin Keluar / Pindah Kost*, dan *Pengajuan Lainnya*.
+  2. Input wajib: `submission_type` (divalidasi `Rule::in()`), `description` (maks. 2000 karakter), dan `proof_file` (jpg/jpeg/png/pdf, maks. **5 MB**).
+  3. Pengajuan disimpan ke tabel `complaints` dengan `title` = jenis pengajuan dan `status` = `Diajukan`, sehingga otomatis terpantau pada menu **Keluhan** penghuni dan panel admin.
+  4. Pengajuan ditolak dengan pesan informasi bila penghuni belum memiliki kontrak kamar aktif.
 
 ### 4.4 Modul Portal Pemilik Kost / Admin (`PRD-OWN`)
 
@@ -176,9 +211,11 @@ Sistem membagi pengguna menjadi **3 tingkat akses**:
   5. **Preview Daftar Operasional & Quick Actions:** Menampilkan maksimal 5 *Tagihan Belum Lunas*, 4 *Keluhan Terbaru*, dan 3 tombol cepat (**Kelola Penghuni**, **Laporan Keuangan**, **Tindak Lanjut Keluhan**).
   6. **Transisi Data Sample vs Database Penuh:** Selama data invoice/keluhan di database masih minimal (`<= 1` invoice tanpa `Lunas` atau `<= 1` keluhan), layanan melengkapinya dengan *sample rows* berlabel non-database agar dashboard tetap informatif. Saat transaksi di database bertambah (`> 1` invoice atau ada `Lunas`; `> 1` keluhan), sistem beralih ke **100% data database aktual**.
 
-> [!IMPORTANT]
-> **Catatan UI Aktual pada Sidebar Admin (`layouts/admin.blade.php`):**  
-> Pada layout sidebar kiri admin saat ini, menu **Dashboard** sudah berupa tautan aktif ke `/admin/dashboard`, sedangkan empat menu di bawahnya (*Data Penghuni*, *Keuangan*, *Keluhan*, *Profil*) masih dirender sebagai elemen placeholder nonaktif (`aria-disabled="true"`). Pengguna tetap dapat mengakses seluruh halaman sub-modul melalui tombol *Quick Actions* dan tautan *Lihat semua* / ikon panah di halaman Dashboard (`/admin/dashboard`) atau langsung melalui URL masing-masing.
+> [!NOTE]
+> **Status Sidebar Admin (`layouts/admin.blade.php`) — diperbarui 15 Des 2026:**  
+> Seluruh menu sidebar admin (**Dashboard**, **Data Penghuni**, **Keuangan**, **Keluhan**, **Profil**) kini berupa tautan aktif 
+> (`<a href="...">`) yang dibangun dari array `$navMenus` lengkap dengan penanda menu aktif serta badge jumlah keluhan menunggu. 
+> Catatan placeholder `aria-disabled="true"` pada versi PRD sebelumnya sudah **tidak berlaku**.
 
 #### **PRD-OWN-02 — Data Penghuni & Peta Status 30 Unit Kamar (`/admin/penghuni`)**
 - **Status:** ✅ Sudah Diimplementasikan (`AdminDashboardController::tenants`, `admin/tenants.blade.php`)
@@ -217,7 +254,7 @@ Sistem membagi pengguna menjadi **3 tingkat akses**:
   - Publik: `GET /` (`home`)
   - Guest: `GET /login` (`login`), `POST /login` (`login.attempt`)
   - Authenticated: `POST /logout` (`logout`)
-  - Tenant (`auth`, `role:tenant`, prefix `/dashboard`): `/`, `/tagihan`, `/tagihan/{invoice}/bayar`, `/keluhan` (`GET`/`POST`)
+  - Tenant (`auth`, `role:tenant`, prefix `/dashboard`): `/`, `/pembayaran`, `/tagihan`, `/tagihan/{invoice}`, `/tagihan/{invoice}/struk`, `/tagihan/{invoice}/bayar` (`POST`), `/keluhan` (`GET`/`POST`), `/pengajuan` (`GET`/`POST`)
   - Admin (`auth`, `role:admin`, prefix `/admin`): `/dashboard`, `/penghuni`, `/keuangan`, `/keuangan/tagihan/{invoice}/verifikasi`, `/keluhan`, `/keluhan/{complaint}/status`, `/profil` (`GET`/`PUT`)
 - **Layer Logika:** Controller (`AuthController`, `TenantDashboardController`, `AdminDashboardController`), Service (`OwnerDashboardService`), Middleware (`EnsureRole`), dan Model Eloquent (`User`, `Room`, `RentalContract`, `Invoice`, `Payment`, `Complaint`).
 
@@ -233,7 +270,7 @@ Sistem membagi pengguna menjadi **3 tingkat akses**:
 4. **`invoices`**
    - `id` (PK), `contract_id` (FK → `rental_contracts.id`, `onDelete cascade`), `invoice_code` (varchar 50, UNIQUE), `period_month` (unsignedTinyInteger), `period_year` (year), `amount_due` (decimal 12,2), `due_date` (date), `status` (`enum: 'Belum Lunas', 'Menunggu Verifikasi', 'Lunas'`, default `'Belum Lunas'`), `timestamps`.
 5. **`payments`**
-   - `id` (PK), `invoice_id` (FK → `invoices.id`, `onDelete cascade`), `payment_date` (dateTime), `payment_method` (`enum: 'Transfer Bank', 'Kas/Tunai'`), `proof_file` (varchar 255), `verified_by` (FK → `users.id`, nullable, `onDelete set null`), `timestamps`.
+   - `id` (PK), `invoice_id` (FK → `invoices.id`, `onDelete cascade`), `payment_date` (dateTime), `payment_method` (`enum: 'Transfer Bank', 'QRIS'` — diperbarui migrasi `2026_12_14_000001`), `proof_file` (varchar 255), `verified_by` (FK → `users.id`, nullable, `onDelete set null`), `timestamps`.
 6. **`complaints`**
    - `id` (PK), `user_id` (FK → `users.id`, `onDelete cascade`), `room_id` (FK → `rooms.id`, `onDelete cascade`), `title` (varchar 255), `description` (text), `photo_path` (varchar 255, nullable), `status` (`enum: 'Diajukan', 'Diproses', 'Selesai'`, default `'Diajukan'`), `timestamps`.
 
@@ -281,17 +318,17 @@ Mengacu pada SRS dan `AGENT_INSTRUCTIONS.md`, koStay **tidak** dirancang untuk:
 
 ## 8. Roadmap Fitur Belum Diimplementasikan (*Backlog Fase Lanjutan* dari SRS/SDD)
 
-Daftar fitur berikut terdapat pada rancangan awal SRS/SDD, namun **belum tersedia di kode aplikasi saat ini** dan dijadwalkan untuk fase pengembangan lanjutan:
+Daftar fitur berikut terdapat pada rancangan awal SRS/SDD. Statusnya diperbarui **15 Des 2026**: **BL-01 dan BL-07 sudah selesai**, **BL-06 selesai sebagian**, sedangkan sisanya masih menjadi backlog fase pengembangan lanjutan:
 
 | ID Backlog | Kebutuhan di SRS / SDD | Keterangan Kondisi Saat Ini |
 | :--- | :--- | :--- |
-| **BL-01** | Aktivasi Link Sidebar Navigasi Admin | Menu `Data Penghuni`, `Keuangan`, `Keluhan`, dan `Profil` di sidebar kiri (`layouts/admin.blade.php`) masih berupa placeholder (`aria-disabled="true"`). |
+| **BL-01** | Aktivasi Link Sidebar Navigasi Admin | ✅ **SELESAI (15 Des 2026)** — kelima menu sidebar kini tautan aktif (`$navMenus` + `route()`) lengkap dengan penanda menu aktif dan badge keluhan. |
 | **BL-02** | CRUD Master Data Kamar via UI Admin (`FR-OWN-01`) | Data 30 kamar saat ini diisi melalui `DatabaseSeeder`; belum ada halaman/form tambah kamar, edit tarif/fasilitas, ubah status kamar manual (`Tersedia`/`Terisi`/`Perbaikan`), maupun hapus kamar di UI Admin. |
 | **BL-03** | CRUD Akun Penghuni & Kontrak Sewa via UI Admin (`FR-OWN-01`) | Pendaftaran penghuni baru (termasuk unggah KTP sesuai SRS Data Masukan) dan pembuatan/penutupan `rental_contracts` yang otomatis mengubah status kamar belum tersedia di UI Admin. |
 | **BL-04** | Penerbitan Tagihan Bulanan (`invoices`) via UI Admin (`UC_CreateBills`) | Pembuatan invoice bulanan baru (manual/otomatis per kontrak aktif) belum tersedia di panel Admin. |
 | **BL-05** | Preview Lampiran & Alasan Penolakan Pembayaran (`FR-OWN-02`) | Halaman `/admin/keuangan` saat ini menyediakan aksi `Tandai Lunas`, belum menampilkan pratinjau file `proof_file`, belum memiliki fitur tolak bukti bayar beserta alasan penolakan, dan halaman `/admin/keluhan` belum menampilkan `photo_path` keluhan atau catatan tindakan teknisi. |
-| **BL-06** | Kuitansi Digital PDF & Ekspor Laporan (`FR-TEN-01`, `FR-OWN-02`, `FR-OWN-04`) | Fitur unduh kuitansi pembayaran resmi berformat PDF bagi penghuni dan ekspor laporan keuangan/okupansi (PDF/Excel) bagi pemilik kost belum diimplementasikan. |
-| **BL-07** | Sinkronisasi `ExampleTest.php` | Penambahan trait `RefreshDatabase` pada `tests/Feature/ExampleTest.php` karena route `/` melakukan query ke tabel `rooms`. |
+| **BL-06** | Kuitansi Digital PDF & Ekspor Laporan (`FR-TEN-01`, `FR-OWN-02`, `FR-OWN-04`) | 🟡 **SEBAGIAN** — struk pembayaran digital siap cetak sudah tersedia (`/dashboard/tagihan/{invoice}/struk`, CSS `@media print`) dan dapat disimpan sebagai PDF lewat dialog cetak browser; **belum ada** PDF server-side (dompdf/maatwebsite belum terpasang) maupun ekspor laporan keuangan/okupansi PDF/Excel untuk admin. |
+| **BL-07** | Sinkronisasi `ExampleTest.php` | ✅ **SELESAI (15 Des 2026)** — trait `RefreshDatabase` sudah ditambahkan; seluruh 22 test lulus (`php artisan test` → 22 passed, 194 assertions). |
 
 ---
 
@@ -301,3 +338,16 @@ Aplikasi diverifikasi menggunakan PHPUnit Feature Tests yang telah tersedia di d
 1. **`tests/Feature/Auth/LoginTest.php`:** Render halaman `/login` beserta palet warna resmi, login valid dengan pengalihan ke dashboard sesuai role, penolakan password invalid, dan logout aman.
 2. **`tests/Feature/TenantDashboardTest.php`:** Proteksi guest (`/dashboard*`), login & tampilan beranda penghuni (kamar & invoice), daftar & unggah bukti pembayaran (perubahan status menjadi `Menunggu Verifikasi` dan pembuatan record `payments`), pencegahan pembayaran tagihan milik penghuni lain (`403`), serta pengajuan & daftar tiket keluhan.
 3. **`tests/Feature/AdminDashboardTest.php`:** Proteksi guest & penolakan role `tenant` pada `/admin/*`, tampilan metrik dashboard pemilik kost dengan `DatabaseSeeder` (30 kamar, 7 terisi, 21 kosong, 2 perbaikan, 1 penghuni aktif sesuai DB, tanpa greeting section), akses sub-halaman admin, verifikasi pelunasan invoice, pembaruan status keluhan, dan pembaruan profil admin.
+
+**Hasil eksekusi terakhir (15 Des 2026, basis commit `8355c1d`):** `php artisan test` → **22 passed, 194 assertions**, 0 gagal, durasi ±3,2 detik.
+Pengujian tambahan yang ikut berjalan: `test_tenant_can_view_payment_methods_tracking_and_receipt`, `test_tenant_cannot_view_another_tenants_invoice_detail_or_receipt`, `test_tenant_can_pay_with_qris_and_cash_method_is_rejected`, `test_tenant_can_view_and_submit_request_form`, `test_request_form_validates_submission_type_and_proof_file`, dan `test_complaint_requires_valid_category`.
+
+
+---
+
+## 10. Riwayat Perubahan Dokumen
+
+| Versi | Tanggal | Perubahan |
+| :--- | :--- | :--- |
+| **v1.0** | 8 Des 2026 | Baseline PRD mengikuti implementasi koStay: 40 poin fungsional (PUB, AUTH, TEN-01..03, OWN-01..05) + 10 NFR, dengan 7 item backlog SRS/SDD. |
+| **v1.1** | 15 Des 2026 | Sinkronisasi dengan kode commit `8355c1d`: menambah **PRD-TEN-04** (panduan pembayaran & tracking), **PRD-TEN-05** (detail tagihan & struk digital), **PRD-TEN-06** (form pengajuan 6 jenis); metode bayar menjadi **Transfer Bank/QRIS**; 6 kategori keluhan; sidebar admin aktif (**BL-01 selesai**); **BL-06 sebagian**; **BL-07 selesai** (22 test lulus); migrasi `2026_12_14_000001` sudah dijalankan pada `kostay_db`; 3 berkas model statis warisan KostPay (`profile.php`, `profileibukos.php`, `profilepenghuni.php`) dihapus. |
