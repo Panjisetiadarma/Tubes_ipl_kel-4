@@ -50,35 +50,60 @@
 
     <!-- 1. NAVBAR (Glassmorphism Dark) -->
     <nav class="fixed top-0 left-0 right-0 z-50 glass-dark border-b border-kostay-cardBorder/80 transition-all duration-300">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
             <!-- Brand Logo -->
-            <a href="#beranda" class="flex items-center gap-3.5 group">
-                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-kostay-primary to-amber-200 flex items-center justify-center text-kostay-neutral font-extrabold shadow-lg shadow-kostay-primary/20 group-hover:scale-105 transition-transform">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <a href="#beranda" class="flex items-center gap-3 group shrink-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-kostay-primary to-amber-200 flex items-center justify-center text-kostay-neutral font-extrabold shadow-lg shadow-kostay-primary/20 group-hover:scale-105 transition-transform">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
                     </svg>
                 </div>
                 <div>
-                    <span class="text-2xl font-extrabold tracking-tight text-white group-hover:text-kostay-tertiary transition-colors">koStay</span>
-                    <span class="block text-[10px] font-bold text-kostay-secondary uppercase tracking-widest -mt-1">Modern Living</span>
+                    <span class="text-xl font-extrabold tracking-tight text-white group-hover:text-kostay-tertiary transition-colors">koStay</span>
+                    <span class="block text-[10px] font-semibold text-kostay-subtext tracking-wide -mt-0.5">Kost &amp; Boarding</span>
                 </div>
             </a>
 
             <!-- Desktop Nav Links -->
-            <div class="hidden md:flex items-center gap-8 text-sm font-semibold text-kostay-subtext">
-                <a href="#beranda" class="hover:text-kostay-tertiary transition-colors">Beranda</a>
-                <a href="#fasilitas" class="hover:text-kostay-tertiary transition-colors">Fasilitas</a>
-                <a href="#kamar" class="hover:text-kostay-tertiary transition-colors">Pilihan Kamar</a>
-                <a href="#benefit" class="hover:text-kostay-tertiary transition-colors">Benefit</a>
-                <a href="#faq" class="hover:text-kostay-tertiary transition-colors">FAQ</a>
+            <div class="hidden md:flex items-center gap-2 lg:gap-4 text-xs lg:text-sm font-semibold text-kostay-subtext">
+                <a href="#beranda" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-kostay-primary/10 border border-kostay-primary/40 text-kostay-primary transition-all">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                    </svg>
+                    <span>Beranda</span>
+                </a>
+                <a href="#fasilitas" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl hover:bg-kostay-surface hover:text-kostay-tertiary transition-all">
+                    <svg class="w-4 h-4 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                    </svg>
+                    <span>Fasilitas</span>
+                </a>
+                <a href="#kamar" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl hover:bg-kostay-surface hover:text-kostay-tertiary transition-all">
+                    <svg class="w-4 h-4 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 18v-6a2 2 0 012-2h14a2 2 0 012 2v6M3 18h18M3 18v2M21 18v2M7 10V7a2 2 0 012-2h6a2 2 0 012 2v3"/>
+                    </svg>
+                    <span>Pilihan Kamar</span>
+                </a>
+                <a href="#benefit" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl hover:bg-kostay-surface hover:text-kostay-tertiary transition-all">
+                    <svg class="w-4 h-4 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
+                    </svg>
+                    <span>Benefit</span>
+                </a>
+                <a href="#faq" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl hover:bg-kostay-surface hover:text-kostay-tertiary transition-all">
+                    <svg class="w-4 h-4 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span>FAQ</span>
+                </a>
             </div>
 
             <!-- Action Buttons -->
-            <div class="flex items-center gap-3.5">
-                <a href="#kamar" class="hidden sm:inline-flex items-center justify-center px-4 py-2.5 text-sm font-semibold text-kostay-subtext hover:text-white transition-colors">
+            <div class="flex items-center gap-3 shrink-0">
+                <a href="#kamar" class="hidden sm:inline-flex items-center justify-center px-3.5 py-2 text-xs sm:text-sm font-semibold text-kostay-subtext hover:text-white transition-colors">
                     Cek Kamar
                 </a>
-                <a href="{{ url('/login') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-extrabold bg-kostay-primary text-kostay-neutral hover:bg-kostay-primaryHover shadow-md shadow-kostay-primary/20 hover:shadow-lg hover:shadow-kostay-primary/30 transition-all">
+                <a href="{{ url('/login') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-extrabold bg-kostay-primary text-kostay-neutral hover:bg-kostay-primaryHover shadow-md shadow-kostay-primary/20 hover:shadow-lg hover:shadow-kostay-primary/30 transition-all">
                     <span>Masuk Portal</span>
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
@@ -273,23 +298,27 @@
     </section>
 
     <!-- 4. PILIHAN TIPE KAMAR (DYNAMIC FROM DATABASE) -->
-    <section id="kamar" class="py-6 lg:py-8 bg-kostay-neutral">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col md:flex-row md:items-end justify-between mb-4 gap-3">
+    <section id="kamar" class="py-16 lg:py-20 bg-kostay-neutral relative overflow-hidden">
+        <!-- Subtle decorative outline icon matching visual theme -->
+        <div class="hidden lg:block absolute top-8 right-12 opacity-[0.04] pointer-events-none text-kostay-tertiary">
+            <svg class="w-40 h-40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+            </svg>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
                 <div>
-                    <span class="text-xs font-bold uppercase tracking-wider text-kostay-primary bg-kostay-card px-4 py-1.5 rounded-full border border-kostay-cardBorder">
-                        Pilihan Unit Kamar
-                    </span>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-3 tracking-tight">
-                        Tipe Kamar Sesuai Kebutuhan Anda
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+                        Pilihan <span class="text-kostay-primary">Kamar</span>
                     </h2>
-                    <p class="text-kostay-subtext mt-1.5 text-sm">
-                        Data ketersediaan kamar di bawah ini terhubung langsung ke database sistem koStay secara real-time.
+                    <p class="text-kostay-subtext mt-1.5 text-sm sm:text-base">
+                        Temukan kamar terbaik dengan fasilitas lengkap dan nyaman &mdash; ketersediaan terhubung langsung ke database secara <em>real-time</em>.
                     </p>
                 </div>
 
                 <!-- WhatsApp Booking Quick CTA -->
-                <a href="https://wa.me/6281234567890?text=Halo%20Pengelola%20koStay,%20saya%20ingin%20jadwalkan%20survei%20lokasi%20kamar%20kost" target="_blank" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold bg-kostay-card text-kostay-tertiary hover:text-white border border-kostay-cardBorder hover:border-kostay-primary shadow-sm transition-all">
+                <a href="https://wa.me/6281234567890?text=Halo%20Pengelola%20koStay,%20saya%20ingin%20jadwalkan%20survei%20lokasi%20kamar%20kost" target="_blank" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-kostay-card text-kostay-tertiary hover:text-white border border-kostay-cardBorder hover:border-kostay-primary shadow-sm transition-all self-start md:self-auto shrink-0">
                     <span>Jadwalkan Survei Lokasi</span>
                     <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
@@ -297,7 +326,7 @@
                 </a>
             </div>
 
-            <!-- KARTU TIPE KAMAR (GALERI FOTO + FASILITAS) -->
+            <!-- KARTU TIPE KAMAR (GALERI FOTO UTUH TANPA TERPOTONG + FASILITAS) -->
             <div class="grid md:grid-cols-2 gap-6 lg:gap-8">
 
                 @php
@@ -306,94 +335,88 @@
                     $standarTerisi    = $standarRooms->where('status', 'Terisi')->count();
                     $standarPerbaikan = $standarRooms->where('status', 'Perbaikan')->count();
                     $standarGallery = [
-                        ['src' => 'images/rooms/type1_room.jpg',     'alt' => 'Kamar tidur Tipe Standar koStay'],
-                        ['src' => 'images/rooms/type1_bathroom.jpg', 'alt' => 'Kamar mandi dalam Tipe Standar koStay'],
-                        ['src' => 'images/rooms/type1_full_opt.jpg', 'alt' => 'Area meja belajar Tipe Standar koStay'],
-                        ['src' => 'images/rooms/type1_full.jpg',     'alt' => 'Tampak keseluruhan kamar Tipe Standar koStay'],
+                        ['src' => 'images/rooms/type1_room.jpg',     'alt' => 'Kamar tidur Tipe Standar koStay', 'label' => 'Kamar Tidur'],
+                        ['src' => 'images/rooms/type1_bathroom.jpg', 'alt' => 'Kamar mandi dalam Tipe Standar koStay', 'label' => 'Kamar Mandi'],
+                        ['src' => 'images/rooms/type1_full.jpg',     'alt' => 'Tampilan lengkap kamar & kamar mandi Tipe Standar koStay', 'label' => 'Tampilan Lengkap'],
                     ];
                 @endphp
 
                 <!-- KARTU 1: TIPE STANDAR (20 KAMAR) -->
                 <article class="bg-kostay-card rounded-3xl overflow-hidden border border-kostay-cardBorder hover:border-kostay-secondary/70 hover:shadow-2xl hover:shadow-kostay-secondary/10 transition-all duration-300 flex flex-col">
-                    <!-- Galeri foto -->
-                    <div class="relative">
-                        <div class="relative overflow-hidden bg-kostay-surface" style="height: clamp(150px, 22vh, 330px);">
+                    <!-- Galeri foto (tanpa crop) -->
+                    <div class="p-3.5 sm:p-4 pb-0">
+                        <div class="relative w-full aspect-[510/339] rounded-2xl overflow-hidden bg-kostay-neutral border border-kostay-cardBorder/80" style="aspect-ratio: 510/339;">
                             <img id="mainPhoto-standar" src="{{ asset($standarGallery[0]['src']) }}" alt="{{ $standarGallery[0]['alt'] }}"
-                                 class="w-full h-full object-cover transition-all duration-500 hover:scale-[1.04]">
+                                 class="w-full h-full object-contain transition-opacity duration-300">
 
                             <!-- Badge tipe kamar -->
-                            <div class="absolute top-4 left-4 inline-flex items-center gap-2 bg-kostay-neutral/85 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs font-bold text-white border border-white/10 shadow-lg">
-                                <svg class="w-4 h-4 text-kostay-tertiary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 18v-6a2 2 0 012-2h14a2 2 0 012 2v6M3 18h18M3 18v2M21 18v2M7 10V7a2 2 0 012-2h6a2 2 0 012 2v3"/>
-                                </svg>
+                            <div class="absolute top-3 left-3 inline-flex items-center gap-2 bg-kostay-neutral/85 backdrop-blur-md px-3 py-1.5 rounded-full text-xs font-bold text-white border border-white/10 shadow-lg">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
                                 <span>Tipe Standar</span>
                                 <span class="w-1 h-1 rounded-full bg-slate-500"></span>
                                 <span class="text-kostay-tertiary">{{ $standarTotal }} Unit</span>
                             </div>
 
-                            <!-- Tombol favorit -->
-                            <button type="button" onclick="toggleRoomFavorite(this)" aria-label="Simpan ke favorit" aria-pressed="false"
-                                    class="js-fav absolute top-4 right-4 w-9 h-9 rounded-full bg-kostay-neutral/80 backdrop-blur-md border border-white/15 flex items-center justify-center text-white/80 hover:text-rose-400 hover:border-rose-400/50 transition-all shadow-lg">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 016.364 0L12 7.636l1.318-1.318a4.5 4.5 0 116.364 6.364L12 20.364 4.318 12.682a4.5 4.5 0 010-6.364z"/>
-                                </svg>
-                            </button>
-
                             <!-- Status ketersediaan -->
-                            <span class="absolute bottom-4 left-4 inline-flex items-center gap-1.5 bg-emerald-500/15 backdrop-blur-md border border-emerald-500/40 px-2.5 py-1 rounded-md text-[11px] font-bold text-emerald-300">
+                            <span class="absolute bottom-3 left-3 inline-flex items-center gap-1.5 bg-kostay-neutral/80 backdrop-blur-md border border-emerald-500/40 px-2.5 py-1 rounded-lg text-[11px] font-bold text-emerald-300 shadow">
                                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                                 {{ $standarKosong }} Kosong
                             </span>
 
                             <!-- Indikator galeri -->
-                            <span id="galleryCounter-standar" class="absolute bottom-4 right-4 bg-black/65 backdrop-blur-sm px-2.5 py-1 rounded-md text-[11px] font-bold text-white border border-white/10">1 / 4</span>
+                            <span id="galleryCounter-standar" class="absolute bottom-3 right-3 inline-flex items-center gap-1.5 bg-black/70 backdrop-blur-md px-2.5 py-1 rounded-lg text-[11px] font-bold text-white border border-white/10">
+                                <svg class="w-3.5 h-3.5 text-kostay-tertiary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                                <span class="js-counter-text">1 / 3</span>
+                            </span>
                         </div>
 
-                        <!-- Thumbnail -->
-                        <div class="flex gap-2 px-4 pt-3">
-                            @foreach (array_slice($standarGallery, 1) as $i => $img)
-                                <button type="button" data-gallery="standar" data-index="{{ $i + 1 }}"
-                                        onclick="setRoomPhoto('standar', {{ $i + 1 }}, this)"
-                                        class="js-thumb group/thumb relative shrink-0 w-[clamp(52px,8vh,88px)] h-[clamp(52px,8vh,88px)] rounded-xl overflow-hidden border-2 border-transparent hover:border-kostay-secondary/60 transition-all">
+                        <!-- 3 Thumbnail Penuh Lebar Kartu (Tanpa Terpotong) -->
+                        <div class="grid grid-cols-3 gap-2.5 mt-2.5">
+                            @foreach ($standarGallery as $i => $img)
+                                <button type="button" data-gallery="standar" data-index="{{ $i }}"
+                                        onclick="setRoomPhoto('standar', {{ $i }}, this)"
+                                        title="{{ $img['label'] }}"
+                                        class="js-thumb group/thumb relative w-full aspect-[510/339] rounded-xl overflow-hidden bg-kostay-neutral border-2 transition-all cursor-pointer {{ $i === 0 ? 'border-kostay-primary ring-1 ring-kostay-primary/40' : 'border-kostay-cardBorder hover:border-kostay-secondary/70' }}"
+                                        style="aspect-ratio: 510/339;">
                                     <img src="{{ asset($img['src']) }}" alt="{{ $img['alt'] }}"
-                                         class="w-full h-full object-cover group-hover/thumb:scale-105 transition-transform duration-500">
+                                         class="w-full h-full object-contain">
                                 </button>
                             @endforeach
-                            <span class="ml-auto self-center pr-1 text-[10.5px] font-semibold text-kostay-subtext">4 foto</span>
                         </div>
                     </div>
 
                     <!-- Isi kartu -->
-                    <div class="p-4 sm:p-5 flex flex-col gap-3 flex-1">
+                    <div class="p-4 sm:p-5 flex flex-col gap-3.5 flex-1">
                         <div>
-                            <h3 class="text-lg font-bold text-white tracking-tight">Kamar Tipe Standar (A01 – A20)</h3>
-                            <p class="text-[13px] text-kostay-subtext mt-1 leading-relaxed line-clamp-3">
+                            <h3 class="text-xl font-extrabold text-white tracking-tight">Kamar Tipe Standar (A01 &ndash; A20)</h3>
+                            <p class="text-xs sm:text-[13px] text-kostay-subtext mt-1.5 leading-relaxed">
                                 Pilihan nyaman &amp; berkelas. Dilengkapi kamar mandi dalam, mini dapur pribadi, exhaust blower, kipas angin dinding, kasur springbed, lemari pakaian, meja belajar, dan WiFi 512 Mbps Multi-AP.
                             </p>
                         </div>
 
-                        <!-- Chip fasilitas -->
-                        <div class="flex flex-wrap gap-1.5">
-                            <span class="inline-flex items-center gap-1.5 rounded-xl bg-kostay-surface border border-kostay-cardBorder px-1.5 py-1.5 text-[10px] font-semibold text-kostay-subtext leading-tight whitespace-nowrap"><span class="text-[11px] leading-none">🚿</span> Kamar Mandi Dalam</span>
-                            <span class="inline-flex items-center gap-1.5 rounded-xl bg-kostay-surface border border-kostay-cardBorder px-1.5 py-1.5 text-[10px] font-semibold text-kostay-subtext leading-tight whitespace-nowrap"><span class="text-[11px] leading-none">🍳</span> Mini Dapur</span>
-                            <span class="inline-flex items-center gap-1.5 rounded-xl bg-kostay-surface border border-kostay-cardBorder px-1.5 py-1.5 text-[10px] font-semibold text-kostay-subtext leading-tight whitespace-nowrap"><span class="text-[11px] leading-none">💨</span> Exhaust Blower</span>
-                            <span class="inline-flex items-center gap-1.5 rounded-xl bg-kostay-surface border border-kostay-cardBorder px-1.5 py-1.5 text-[10px] font-semibold text-kostay-subtext leading-tight whitespace-nowrap"><span class="text-[11px] leading-none">🌀</span> Kipas Angin Dinding</span>
-                            <span class="inline-flex items-center gap-1.5 rounded-xl bg-kostay-surface border border-kostay-cardBorder px-1.5 py-1.5 text-[10px] font-semibold text-kostay-subtext leading-tight whitespace-nowrap"><span class="text-[11px] leading-none">🛏️</span> Kasur Springbed</span>
-                            <span class="inline-flex items-center gap-1.5 rounded-xl bg-kostay-surface border border-kostay-cardBorder px-1.5 py-1.5 text-[10px] font-semibold text-kostay-subtext leading-tight whitespace-nowrap"><span class="text-[11px] leading-none">🚪</span> Lemari Pakaian</span>
-                            <span class="inline-flex items-center gap-1.5 rounded-xl bg-kostay-surface border border-kostay-cardBorder px-1.5 py-1.5 text-[10px] font-semibold text-kostay-subtext leading-tight whitespace-nowrap"><span class="text-[11px] leading-none">🪑</span> Meja Belajar</span>
-                            <span class="inline-flex items-center gap-1.5 rounded-xl bg-kostay-surface border border-kostay-cardBorder px-1.5 py-1.5 text-[10px] font-semibold text-kostay-subtext leading-tight whitespace-nowrap"><span class="text-[11px] leading-none">📶</span> WiFi 512 Mbps</span>
+                        <!-- Grid Fasilitas (3 Kolom Rapi) -->
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                            <span class="inline-flex items-center gap-2 rounded-xl bg-kostay-surface border border-kostay-cardBorder px-2.5 py-2 text-[11px] font-semibold text-kostay-tertiary/90 leading-tight"><span class="text-sm shrink-0">🚿</span><span>Kamar Mandi Dalam</span></span>
+                            <span class="inline-flex items-center gap-2 rounded-xl bg-kostay-surface border border-kostay-cardBorder px-2.5 py-2 text-[11px] font-semibold text-kostay-tertiary/90 leading-tight"><span class="text-sm shrink-0">🍳</span><span>Mini Dapur</span></span>
+                            <span class="inline-flex items-center gap-2 rounded-xl bg-kostay-surface border border-kostay-cardBorder px-2.5 py-2 text-[11px] font-semibold text-kostay-tertiary/90 leading-tight"><span class="text-sm shrink-0">💨</span><span>Exhaust Blower</span></span>
+                            <span class="inline-flex items-center gap-2 rounded-xl bg-kostay-surface border border-kostay-cardBorder px-2.5 py-2 text-[11px] font-semibold text-kostay-tertiary/90 leading-tight"><span class="text-sm shrink-0">🌀</span><span>Kipas Angin Dinding</span></span>
+                            <span class="inline-flex items-center gap-2 rounded-xl bg-kostay-surface border border-kostay-cardBorder px-2.5 py-2 text-[11px] font-semibold text-kostay-tertiary/90 leading-tight"><span class="text-sm shrink-0">🛏️</span><span>Kasur Springbed</span></span>
+                            <span class="inline-flex items-center gap-2 rounded-xl bg-kostay-surface border border-kostay-cardBorder px-2.5 py-2 text-[11px] font-semibold text-kostay-tertiary/90 leading-tight"><span class="text-sm shrink-0">🚪</span><span>Lemari Pakaian</span></span>
+                            <span class="inline-flex items-center gap-2 rounded-xl bg-kostay-surface border border-kostay-cardBorder px-2.5 py-2 text-[11px] font-semibold text-kostay-tertiary/90 leading-tight"><span class="text-sm shrink-0">🪑</span><span>Meja Belajar</span></span>
+                            <span class="inline-flex items-center gap-2 rounded-xl bg-kostay-surface border border-kostay-cardBorder px-2.5 py-2 text-[11px] font-semibold text-kostay-tertiary/90 leading-tight"><span class="text-sm shrink-0">📶</span><span>WiFi 512 Mbps</span></span>
                         </div>
 
                         <!-- Harga & CTA -->
-                        <div class="mt-auto pt-3 border-t border-kostay-cardBorder/70 flex items-end justify-between gap-3 flex-wrap">
+                        <div class="mt-auto pt-3.5 border-t border-kostay-cardBorder/70 flex items-center justify-between gap-3 flex-wrap">
                             <div>
-                                <span class="block text-[10px] uppercase tracking-[0.12em] font-bold text-kostay-subtext">Mulai dari</span>
-                                <div class="text-xl font-extrabold text-white leading-tight">Rp 1.550.000 <span class="text-xs font-semibold text-kostay-subtext">/ bln</span></div>
-                                <span class="text-[10.5px] text-kostay-subtext">{{ $standarKosong }} tersedia &middot; {{ $standarTerisi }} terisi &middot; {{ $standarPerbaikan }} perbaikan</span>
+                                <div class="text-2xl font-extrabold text-white leading-tight">Rp 1.550.000 <span class="text-xs font-semibold text-kostay-subtext">/ bln</span></div>
+                                <span class="text-[11px] text-kostay-subtext">{{ $standarKosong }} tersedia &middot; {{ $standarTerisi }} terisi &middot; {{ $standarPerbaikan }} perbaikan</span>
                             </div>
                             <button type="button" onclick="openRoomModal('standar')"
-                                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-extrabold bg-kostay-primary text-kostay-neutral hover:bg-kostay-primaryHover transition-all shadow-lg shadow-kostay-primary/20">
-                                Lihat Kamar Kosong
+                                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-extrabold bg-kostay-primary text-kostay-neutral hover:bg-kostay-primaryHover transition-all shadow-lg shadow-kostay-primary/20 cursor-pointer">
+                                <span>Lihat Kamar Kosong</span>
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
                                 </svg>
@@ -408,102 +431,95 @@
                     $eksklusifTerisi    = $eksklusifRooms->where('status', 'Terisi')->count();
                     $eksklusifPerbaikan = $eksklusifRooms->where('status', 'Perbaikan')->count();
                     $eksklusifGallery = [
-                        ['src' => 'images/rooms/type2_room.jpg',     'alt' => 'Kamar tidur Tipe Eksklusif koStay'],
-                        ['src' => 'images/rooms/type2_bathroom.jpg', 'alt' => 'Kamar mandi dalam Tipe Eksklusif koStay'],
-                        ['src' => 'images/rooms/type2_full_opt.jpg', 'alt' => 'Area meja belajar Tipe Eksklusif koStay'],
-                        ['src' => 'images/rooms/type2_full.jpg',     'alt' => 'Tampak keseluruhan kamar Tipe Eksklusif koStay'],
+                        ['src' => 'images/rooms/type2_room.jpg',     'alt' => 'Kamar tidur Tipe Eksklusif koStay', 'label' => 'Kamar Tidur (AC)'],
+                        ['src' => 'images/rooms/type2_bathroom.jpg', 'alt' => 'Kamar mandi dalam Tipe Eksklusif koStay', 'label' => 'Kamar Mandi (Water Heater)'],
+                        ['src' => 'images/rooms/type2_full.jpg',     'alt' => 'Tampilan lengkap kamar & kamar mandi Tipe Eksklusif koStay', 'label' => 'Tampilan Lengkap'],
                     ];
                 @endphp
 
                 <!-- KARTU 2: TIPE EKSKLUSIF (10 KAMAR) -->
-                <article class="bg-kostay-card rounded-3xl overflow-hidden border border-kostay-primary/40 hover:border-kostay-primary hover:shadow-2xl hover:shadow-kostay-primary/15 transition-all duration-300 flex flex-col">
-                    <!-- Galeri foto -->
-                    <div class="relative">
-                        <div class="relative overflow-hidden bg-kostay-surface" style="height: clamp(150px, 22vh, 330px);">
-                            <img id="mainPhoto-eksklusif" src="{{ asset($eksklusifGallery[0]['src']) }}" alt="{{ $eksklusifGallery[0]['alt'] }}"
-                                 class="w-full h-full object-cover transition-all duration-500 hover:scale-[1.04]">
+                <article class="bg-kostay-card rounded-3xl overflow-hidden border border-kostay-primary/40 hover:border-kostay-primary hover:shadow-2xl hover:shadow-kostay-primary/15 transition-all duration-300 flex flex-col relative">
+                    <!-- Pita AC + Water Heater -->
+                    <div class="absolute top-0 right-0 z-20 overflow-hidden w-32 h-32 pointer-events-none">
+                        <div class="absolute transform rotate-45 bg-kostay-primary text-kostay-neutral font-extrabold text-[9.5px] uppercase tracking-wider text-center py-1 right-[-36px] top-[24px] w-[142px] shadow-md">
+                            AC + Water Heater
+                        </div>
+                    </div>
 
-                            <!-- Pita AC + Water Heater -->
-                            <div class="absolute top-0 right-0 z-20 overflow-hidden w-28 h-28 pointer-events-none">
-                                <div class="absolute transform rotate-45 bg-kostay-primary text-kostay-neutral font-extrabold text-[9px] uppercase tracking-wider text-center py-1 right-[-38px] top-[20px] w-[130px] shadow-md">
-                                    AC + Water Heater
-                                </div>
-                            </div>
+                    <!-- Galeri foto (tanpa crop) -->
+                    <div class="p-3.5 sm:p-4 pb-0">
+                        <div class="relative w-full aspect-[510/339] rounded-2xl overflow-hidden bg-kostay-neutral border border-kostay-cardBorder/80" style="aspect-ratio: 510/339;">
+                            <img id="mainPhoto-eksklusif" src="{{ asset($eksklusifGallery[0]['src']) }}" alt="{{ $eksklusifGallery[0]['alt'] }}"
+                                 class="w-full h-full object-contain transition-opacity duration-300">
 
                             <!-- Badge tipe kamar -->
-                            <div class="absolute top-4 left-4 inline-flex items-center gap-2 bg-kostay-neutral/85 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs font-bold text-white border border-white/10 shadow-lg">
-                                <svg class="w-4 h-4 text-kostay-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 18v-6a2 2 0 012-2h14a2 2 0 012 2v6M3 18h18M3 18v2M21 18v2M7 10V7a2 2 0 012-2h6a2 2 0 012 2v3"/>
-                                </svg>
-                                <span class="text-kostay-primary">Tipe Eksklusif</span>
+                            <div class="absolute top-3 left-3 inline-flex items-center gap-2 bg-kostay-neutral/85 backdrop-blur-md px-3 py-1.5 rounded-full text-xs font-bold text-white border border-kostay-primary/30 shadow-lg">
+                                <span class="text-kostay-primary">❄️ Tipe Eksklusif</span>
                                 <span class="w-1 h-1 rounded-full bg-slate-500"></span>
                                 <span class="text-kostay-tertiary">{{ $eksklusifTotal }} Unit</span>
                             </div>
 
-                            <!-- Tombol favorit -->
-                            <button type="button" onclick="toggleRoomFavorite(this)" aria-label="Simpan ke favorit" aria-pressed="false"
-                                    class="js-fav absolute top-4 right-[104px] w-9 h-9 rounded-full bg-kostay-neutral/80 backdrop-blur-md border border-white/15 flex items-center justify-center text-white/80 hover:text-rose-400 hover:border-rose-400/50 transition-all shadow-lg">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 016.364 0L12 7.636l1.318-1.318a4.5 4.5 0 116.364 6.364L12 20.364 4.318 12.682a4.5 4.5 0 010-6.364z"/>
-                                </svg>
-                            </button>
-
                             <!-- Status ketersediaan -->
-                            <span class="absolute bottom-4 left-4 inline-flex items-center gap-1.5 bg-emerald-500/15 backdrop-blur-md border border-emerald-500/40 px-2.5 py-1 rounded-md text-[11px] font-bold text-emerald-300">
+                            <span class="absolute bottom-3 left-3 inline-flex items-center gap-1.5 bg-kostay-neutral/80 backdrop-blur-md border border-emerald-500/40 px-2.5 py-1 rounded-lg text-[11px] font-bold text-emerald-300 shadow">
                                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                                 {{ $eksklusifKosong }} Kosong
                             </span>
 
                             <!-- Indikator galeri -->
-                            <span id="galleryCounter-eksklusif" class="absolute bottom-4 right-4 bg-black/65 backdrop-blur-sm px-2.5 py-1 rounded-md text-[11px] font-bold text-white border border-white/10">1 / 4</span>
+                            <span id="galleryCounter-eksklusif" class="absolute bottom-3 right-3 inline-flex items-center gap-1.5 bg-black/70 backdrop-blur-md px-2.5 py-1 rounded-lg text-[11px] font-bold text-white border border-white/10">
+                                <svg class="w-3.5 h-3.5 text-kostay-tertiary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                                <span class="js-counter-text">1 / 3</span>
+                            </span>
                         </div>
 
-                        <!-- Thumbnail -->
-                        <div class="flex gap-2 px-4 pt-3">
-                            @foreach (array_slice($eksklusifGallery, 1) as $i => $img)
-                                <button type="button" data-gallery="eksklusif" data-index="{{ $i + 1 }}"
-                                        onclick="setRoomPhoto('eksklusif', {{ $i + 1 }}, this)"
-                                        class="js-thumb group/thumb relative shrink-0 w-[clamp(52px,8vh,88px)] h-[clamp(52px,8vh,88px)] rounded-xl overflow-hidden border-2 border-transparent hover:border-kostay-primary/60 transition-all">
+                        <!-- 3 Thumbnail Penuh Lebar Kartu (Tanpa Terpotong) -->
+                        <div class="grid grid-cols-3 gap-2.5 mt-2.5">
+                            @foreach ($eksklusifGallery as $i => $img)
+                                <button type="button" data-gallery="eksklusif" data-index="{{ $i }}"
+                                        onclick="setRoomPhoto('eksklusif', {{ $i }}, this)"
+                                        title="{{ $img['label'] }}"
+                                        class="js-thumb group/thumb relative w-full aspect-[510/339] rounded-xl overflow-hidden bg-kostay-neutral border-2 transition-all cursor-pointer {{ $i === 0 ? 'border-kostay-primary ring-1 ring-kostay-primary/40' : 'border-kostay-cardBorder hover:border-kostay-primary/60' }}"
+                                        style="aspect-ratio: 510/339;">
                                     <img src="{{ asset($img['src']) }}" alt="{{ $img['alt'] }}"
-                                         class="w-full h-full object-cover group-hover/thumb:scale-105 transition-transform duration-500">
+                                         class="w-full h-full object-contain">
                                 </button>
                             @endforeach
-                            <span class="ml-auto self-center pr-1 text-[10.5px] font-semibold text-kostay-subtext">4 foto</span>
                         </div>
                     </div>
 
                     <!-- Isi kartu -->
-                    <div class="p-4 sm:p-5 flex flex-col gap-3 flex-1">
+                    <div class="p-4 sm:p-5 flex flex-col gap-3.5 flex-1">
                         <div>
-                            <h3 class="text-lg font-bold text-white tracking-tight">Kamar Tipe Eksklusif (B01 – B10)</h3>
-                            <p class="text-[13px] text-kostay-subtext mt-1 leading-relaxed line-clamp-3">
+                            <h3 class="text-xl font-extrabold text-white tracking-tight">Kamar Tipe Eksklusif (B01 &ndash; B10)</h3>
+                            <p class="text-xs sm:text-[13px] text-kostay-subtext mt-1.5 leading-relaxed">
                                 Kenyamanan maksimal dengan tambahan <strong class="text-kostay-tertiary">AC Inverter &amp; Water Heater</strong>. Dilengkapi kamar mandi dalam, mini dapur pribadi, exhaust blower, kasur Queen Size, lemari 2 pintu, meja belajar, dan WiFi 512 Mbps Multi-AP.
                             </p>
                         </div>
 
-                        <!-- Chip fasilitas -->
-                        <div class="flex flex-wrap gap-1.5">
-                            <span class="inline-flex items-center gap-1.5 rounded-xl bg-kostay-primary/15 border border-kostay-primary/35 px-1.5 py-1.5 text-[10px] font-bold text-kostay-primary leading-tight whitespace-nowrap"><span class="text-[11px] leading-none">❄️</span> AC Inverter</span>
-                            <span class="inline-flex items-center gap-1.5 rounded-xl bg-kostay-secondary/20 border border-kostay-secondary/40 px-1.5 py-1.5 text-[10px] font-bold text-kostay-secondaryLight leading-tight whitespace-nowrap"><span class="text-[11px] leading-none">♨️</span> Water Heater</span>
-                            <span class="inline-flex items-center gap-1.5 rounded-xl bg-kostay-surface border border-kostay-cardBorder px-1.5 py-1.5 text-[10px] font-semibold text-kostay-subtext leading-tight whitespace-nowrap"><span class="text-[11px] leading-none">🚿</span> Kamar Mandi Dalam</span>
-                            <span class="inline-flex items-center gap-1.5 rounded-xl bg-kostay-surface border border-kostay-cardBorder px-1.5 py-1.5 text-[10px] font-semibold text-kostay-subtext leading-tight whitespace-nowrap"><span class="text-[11px] leading-none">🍳</span> Mini Dapur</span>
-                            <span class="inline-flex items-center gap-1.5 rounded-xl bg-kostay-surface border border-kostay-cardBorder px-1.5 py-1.5 text-[10px] font-semibold text-kostay-subtext leading-tight whitespace-nowrap"><span class="text-[11px] leading-none">💨</span> Exhaust Blower</span>
-                            <span class="inline-flex items-center gap-1.5 rounded-xl bg-kostay-surface border border-kostay-cardBorder px-1.5 py-1.5 text-[10px] font-semibold text-kostay-subtext leading-tight whitespace-nowrap"><span class="text-[11px] leading-none">🛏️</span> Kasur Queen Size</span>
-                            <span class="inline-flex items-center gap-1.5 rounded-xl bg-kostay-surface border border-kostay-cardBorder px-1.5 py-1.5 text-[10px] font-semibold text-kostay-subtext leading-tight whitespace-nowrap"><span class="text-[11px] leading-none">🚪</span> Lemari 2 Pintu</span>
-                            <span class="inline-flex items-center gap-1.5 rounded-xl bg-kostay-surface border border-kostay-cardBorder px-1.5 py-1.5 text-[10px] font-semibold text-kostay-subtext leading-tight whitespace-nowrap"><span class="text-[11px] leading-none">🪑</span> Meja Belajar</span>
-                            <span class="inline-flex items-center gap-1.5 rounded-xl bg-kostay-surface border border-kostay-cardBorder px-1.5 py-1.5 text-[10px] font-semibold text-kostay-subtext leading-tight whitespace-nowrap"><span class="text-[11px] leading-none">📶</span> WiFi 512 Mbps</span>
+                        <!-- Grid Fasilitas (3 Kolom Rapi 3x3) -->
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                            <span class="inline-flex items-center gap-2 rounded-xl bg-kostay-primary/15 border border-kostay-primary/35 px-2.5 py-2 text-[11px] font-bold text-kostay-primary leading-tight"><span class="text-sm shrink-0">❄️</span><span>AC Inverter</span></span>
+                            <span class="inline-flex items-center gap-2 rounded-xl bg-kostay-secondary/20 border border-kostay-secondary/40 px-2.5 py-2 text-[11px] font-bold text-kostay-secondaryLight leading-tight"><span class="text-sm shrink-0">♨️</span><span>Water Heater Hangat</span></span>
+                            <span class="inline-flex items-center gap-2 rounded-xl bg-kostay-surface border border-kostay-cardBorder px-2.5 py-2 text-[11px] font-semibold text-kostay-tertiary/90 leading-tight"><span class="text-sm shrink-0">🚿</span><span>Kamar Mandi Dalam</span></span>
+                            <span class="inline-flex items-center gap-2 rounded-xl bg-kostay-surface border border-kostay-cardBorder px-2.5 py-2 text-[11px] font-semibold text-kostay-tertiary/90 leading-tight"><span class="text-sm shrink-0">🍳</span><span>Mini Dapur</span></span>
+                            <span class="inline-flex items-center gap-2 rounded-xl bg-kostay-surface border border-kostay-cardBorder px-2.5 py-2 text-[11px] font-semibold text-kostay-tertiary/90 leading-tight"><span class="text-sm shrink-0">💨</span><span>Exhaust Blower</span></span>
+                            <span class="inline-flex items-center gap-2 rounded-xl bg-kostay-surface border border-kostay-cardBorder px-2.5 py-2 text-[11px] font-semibold text-kostay-tertiary/90 leading-tight"><span class="text-sm shrink-0">🛏️</span><span>Kasur Queen Size</span></span>
+                            <span class="inline-flex items-center gap-2 rounded-xl bg-kostay-surface border border-kostay-cardBorder px-2.5 py-2 text-[11px] font-semibold text-kostay-tertiary/90 leading-tight"><span class="text-sm shrink-0">🚪</span><span>Lemari 2 Pintu</span></span>
+                            <span class="inline-flex items-center gap-2 rounded-xl bg-kostay-surface border border-kostay-cardBorder px-2.5 py-2 text-[11px] font-semibold text-kostay-tertiary/90 leading-tight"><span class="text-sm shrink-0">🪑</span><span>Meja Belajar</span></span>
+                            <span class="inline-flex items-center gap-2 rounded-xl bg-kostay-surface border border-kostay-cardBorder px-2.5 py-2 text-[11px] font-semibold text-kostay-tertiary/90 leading-tight"><span class="text-sm shrink-0">📶</span><span>WiFi 512 Mbps</span></span>
                         </div>
 
                         <!-- Harga & CTA -->
-                        <div class="mt-auto pt-3 border-t border-kostay-cardBorder/70 flex items-end justify-between gap-3 flex-wrap">
+                        <div class="mt-auto pt-3.5 border-t border-kostay-cardBorder/70 flex items-center justify-between gap-3 flex-wrap">
                             <div>
-                                <span class="block text-[10px] uppercase tracking-[0.12em] font-bold text-kostay-subtext">Mulai dari</span>
-                                <div class="text-xl font-extrabold text-kostay-primary leading-tight">Rp 2.000.000 <span class="text-xs font-semibold text-kostay-subtext">/ bln</span></div>
-                                <span class="text-[10.5px] text-kostay-subtext">{{ $eksklusifKosong }} tersedia &middot; {{ $eksklusifTerisi }} terisi &middot; {{ $eksklusifPerbaikan }} perbaikan</span>
+                                <div class="text-2xl font-extrabold text-kostay-primary leading-tight">Rp 2.000.000 <span class="text-xs font-semibold text-kostay-subtext">/ bln</span></div>
+                                <span class="text-[11px] text-kostay-subtext">{{ $eksklusifKosong }} tersedia &middot; {{ $eksklusifTerisi }} terisi &middot; {{ $eksklusifPerbaikan }} perbaikan</span>
                             </div>
                             <button type="button" onclick="openRoomModal('eksklusif')"
-                                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-extrabold bg-kostay-primary text-kostay-neutral hover:bg-kostay-primaryHover transition-all shadow-lg shadow-kostay-primary/20">
-                                Lihat Kamar Kosong
+                                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-extrabold bg-kostay-primary text-kostay-neutral hover:bg-kostay-primaryHover transition-all shadow-lg shadow-kostay-primary/20 cursor-pointer">
+                                <span>Lihat Kamar Kosong</span>
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
                                 </svg>
@@ -965,13 +981,11 @@
             standar: [
                 "{{ asset('images/rooms/type1_room.jpg') }}",
                 "{{ asset('images/rooms/type1_bathroom.jpg') }}",
-                "{{ asset('images/rooms/type1_full_opt.jpg') }}",
                 "{{ asset('images/rooms/type1_full.jpg') }}"
             ],
             eksklusif: [
                 "{{ asset('images/rooms/type2_room.jpg') }}",
                 "{{ asset('images/rooms/type2_bathroom.jpg') }}",
-                "{{ asset('images/rooms/type2_full_opt.jpg') }}",
                 "{{ asset('images/rooms/type2_full.jpg') }}"
             ]
         };
@@ -990,21 +1004,22 @@
             };
             preload.src = list[index];
 
-            if (counter) counter.textContent = (index + 1) + ' / ' + list.length;
+            if (counter) {
+                const counterText = counter.querySelector('.js-counter-text');
+                if (counterText) {
+                    counterText.textContent = (index + 1) + ' / ' + list.length;
+                } else {
+                    counter.textContent = (index + 1) + ' / ' + list.length;
+                }
+            }
 
             document.querySelectorAll('.js-thumb[data-gallery="' + type + '"]').forEach(function (thumb) {
                 const active = (thumb === btn);
                 thumb.classList.toggle('border-kostay-primary', active);
-                thumb.classList.toggle('border-transparent', !active);
+                thumb.classList.toggle('ring-1', active);
+                thumb.classList.toggle('ring-kostay-primary/40', active);
+                thumb.classList.toggle('border-kostay-cardBorder', !active);
             });
-        }
-
-        function toggleRoomFavorite(btn) {
-            const active = btn.classList.toggle('text-rose-400');
-            btn.classList.toggle('text-white/80', !active);
-            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-            const path = btn.querySelector('path');
-            if (path) path.setAttribute('fill', active ? 'currentColor' : 'none');
         }
     </script>
 
