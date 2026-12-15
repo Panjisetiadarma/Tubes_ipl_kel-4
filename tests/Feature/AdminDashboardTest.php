@@ -227,4 +227,72 @@ class AdminDashboardTest extends TestCase
             ->assertRedirect();
         $this->assertEquals('Ibu Sri Wahyuni Updated', $admin->fresh()->name);
     }
+
+    public function test_admin_can_update_password_and_create_tenant_account_with_optional_room_contract(): void
+    {
+        $admin = $this->createAdmin();
+
+        $availableRoom = Room::create([
+            'room_number' => 'A05',
+            'room_type' => 'Standar',
+            'monthly_price' => 1550000,
+            'status' => 'Tersedia',
+            'facilities' => 'Kipas Angin, Kamar Mandi Dalam',
+        ]);
+
+        // Pastikan halaman profil bersih dari elemen preview/rute akses/mode admin utama
+        $profileResponse = $this->actingAs($admin)->get('/admin/profil');
+        $profileResponse->assertStatus(200)
+            ->assertSee('Ubah Data')
+            ->assertSee('Buat Akun Penghuni')
+            ->assertDontSee('Preview Mode Penghuni')
+            ->assertDontSee('Info Rute Akses')
+            ->assertDontSee('Mode: Admin Utama');
+
+        // Ganti password gagal jika password lama salah
+        $this->actingAs($admin)
+            ->put('/admin/profil/password', [
+                'current_password' => 'salah123',
+                'new_password' => 'newsecret123',
+                'new_password_confirmation' => 'newsecret123',
+            ])
+            ->assertSessionHasErrors('current_password');
+
+        // Ganti password berhasil dengan password lama valid
+        $this->actingAs($admin)
+            ->put('/admin/profil/password', [
+                'current_password' => 'password123',
+                'new_password' => 'newsecret123',
+                'new_password_confirmation' => 'newsecret123',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+        $this->assertTrue(Hash::check('newsecret123', $admin->fresh()->password));
+
+        // Buat akun penghuni + langsung tetapkan kamar kosong & kontrak sewa aktif
+        $this->actingAs($admin)
+            ->post('/admin/profil/penghuni', [
+                'tenant_name' => 'Dion Arya Wijaya',
+                'tenant_email' => 'dion@kostay.com',
+                'tenant_phone' => '085690123303',
+                'tenant_password' => 'tenant1234',
+                'tenant_password_confirmation' => 'tenant1234',
+                'room_id' => $availableRoom->id,
+                'start_date' => '2026-12-01',
+                'end_date' => '2027-12-01',
+                'deposit_amount' => 500000,
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $tenant = User::where('email', 'dion@kostay.com')->first();
+        $this->assertNotNull($tenant);
+        $this->assertEquals('tenant', $tenant->role);
+        $this->assertEquals('Terisi', $availableRoom->fresh()->status);
+        $this->assertDatabaseHas('rental_contracts', [
+            'user_id' => $tenant->id,
+            'room_id' => $availableRoom->id,
+            'status' => 'Aktif',
+        ]);
+    }
 }

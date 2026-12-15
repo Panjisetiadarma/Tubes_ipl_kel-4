@@ -11,6 +11,7 @@ use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -66,6 +67,97 @@ class TenantDashboardController extends Controller
             'featuredInvoice' => $featuredInvoice,
             'dueCountdown' => $dueCountdown,
         ]));
+    }
+
+    /**
+     * Halaman Profil Penghuni (Tampilan Informasi Hunian & Akun).
+     */
+    public function profile(Request $request): View
+    {
+        $user = $request->user();
+        $context = $this->buildTenantContext($user);
+
+        $allInvoices = $this->tenantInvoicesQuery($user)
+            ->with(['contract.room', 'payments'])
+            ->orderByDesc('period_year')
+            ->orderByDesc('period_month')
+            ->get();
+
+        $featuredInvoice = $allInvoices
+            ->firstWhere('status', 'Belum Lunas')
+            ?? $allInvoices->firstWhere('status', 'Menunggu Verifikasi')
+            ?? $allInvoices->first();
+
+        $paidInvoices = $allInvoices
+            ->where('status', 'Lunas')
+            ->take(3)
+            ->values();
+
+        $recentComplaint = $user->complaints()
+            ->with('room')
+            ->latest()
+            ->first();
+
+        $ownerPhone = User::where('role', 'admin')->value('phone_number') ?? '081234567890';
+
+        return view('tenant.profile', array_merge($context, [
+            'featuredInvoice' => $featuredInvoice,
+            'paidInvoices' => $paidInvoices,
+            'recentComplaint' => $recentComplaint,
+            'ownerPhone' => $ownerPhone,
+        ]));
+    }
+
+    /**
+     * Perbarui data profil penghuni (nama, email, no. HP/WhatsApp).
+     */
+    public function updateProfile(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+            'phone_number' => ['required', 'string', 'max:20'],
+        ], [
+            'name.required' => 'Nama lengkap wajib diisi.',
+            'email.required' => 'Alamat email wajib diisi.',
+            'email.email' => 'Format alamat email tidak valid.',
+            'email.unique' => 'Alamat email sudah digunakan oleh akun lain.',
+            'phone_number.required' => 'Nomor HP / WhatsApp wajib diisi.',
+        ]);
+
+        $user->update([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'phone_number' => $validated['phone_number'],
+        ]);
+
+        return back()->with('success', 'Data profil Anda berhasil diperbarui.');
+    }
+
+    /**
+     * Perbarui kata sandi penghuni dengan verifikasi kata sandi lama.
+     */
+    public function updatePassword(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'new_password' => ['required', 'string', 'min:8', 'confirmed', 'different:current_password'],
+        ], [
+            'current_password.required' => 'Kata sandi lama wajib diisi.',
+            'current_password.current_password' => 'Kata sandi lama yang Anda masukkan tidak sesuai.',
+            'new_password.required' => 'Kata sandi baru wajib diisi.',
+            'new_password.min' => 'Kata sandi baru minimal 8 karakter.',
+            'new_password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
+            'new_password.different' => 'Kata sandi baru harus berbeda dari kata sandi lama.',
+        ]);
+
+        $request->user()->update([
+            'password' => Hash::make($validated['new_password']),
+        ]);
+
+        return back()->with('success', 'Kata sandi akun berhasil diperbarui.');
     }
 
     /**

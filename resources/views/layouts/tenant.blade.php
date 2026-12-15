@@ -52,7 +52,7 @@
     <!-- Left Sidebar -->
     <aside id="tenantSidebar" class="fixed inset-y-0 left-0 z-50 w-[16.5rem] bg-kostay-surface border-r border-kostay-cardBorder flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
         <!-- Brand Header -->
-        <div class="px-5 py-5 flex items-center justify-between">
+        <div class="px-5 py-5 border-b border-kostay-cardBorder flex items-center justify-between">
             <a href="{{ route('tenant.dashboard') }}" class="flex items-center gap-3 group">
                 <div class="w-9 h-9 rounded-xl bg-kostay-primary flex items-center justify-center text-kostay-neutral shadow-md shadow-kostay-primary/20 group-hover:scale-105 transition-transform">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -70,23 +70,6 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                 </svg>
             </button>
-        </div>
-
-        <!-- User Profile Block -->
-        <div class="px-5 py-4 border-y border-kostay-cardBorder flex items-center gap-3">
-            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-kostay-primary to-kostay-secondary flex items-center justify-center text-kostay-neutral font-extrabold text-sm shrink-0 ring-2 ring-kostay-primary/30">
-                {{ $initials ?: 'P' }}
-            </div>
-            <div class="min-w-0">
-                <p class="text-sm font-bold text-kostay-tertiary truncate">{{ $user->name }}</p>
-                <p class="text-xs text-kostay-subtext truncate mt-0.5">
-                    @if ($room)
-                        Kamar {{ $room->room_number }} &middot; {{ $room->room_type }}
-                    @else
-                        Belum ada kamar aktif
-                    @endif
-                </p>
-            </div>
         </div>
 
         <!-- Sidebar Navigation -->
@@ -160,18 +143,51 @@
     </aside>
 
     <!-- Main Content Wrapper -->
+    @php
+        $isProfil = request()->routeIs('tenant.profile.*');
+        $defaultBreadcrumb = match (true) {
+            request()->routeIs('tenant.profile.*') => 'Profil',
+            request()->routeIs('tenant.invoices.*') || request()->routeIs('tenant.payments.*') => 'Tagihan',
+            request()->routeIs('tenant.complaints.*') => 'Keluhan',
+            request()->routeIs('tenant.requests.*') => 'Pengajuan',
+            default => 'Beranda',
+        };
+    @endphp
     <div class="lg:pl-[16.5rem] min-h-screen flex flex-col">
-        <!-- Mobile Top Bar -->
-        <header class="lg:hidden sticky top-0 z-30 bg-kostay-surface/95 backdrop-blur border-b border-kostay-cardBorder px-4 py-3 flex items-center justify-between">
-            <button type="button" onclick="toggleSidebar(true)" class="p-2 rounded-xl bg-kostay-card border border-kostay-cardBorder text-kostay-tertiary">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
-                </svg>
-            </button>
-            <span class="text-base font-extrabold text-white">koStay</span>
-            <div class="w-8 h-8 rounded-full bg-kostay-primary flex items-center justify-center text-kostay-neutral text-xs font-extrabold">
-                {{ $initials ?: 'P' }}
+        <!-- Topbar (Desktop & Mobile — Konsisten dengan Admin) -->
+        <header class="sticky top-0 z-30 h-16 bg-kostay-surface/95 backdrop-blur border-b border-kostay-cardBorder px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+                <button type="button" onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl bg-kostay-card border border-kostay-cardBorder text-kostay-tertiary hover:border-kostay-secondary cursor-pointer" aria-label="Buka menu">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+
+                <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-sm truncate">
+                    <a href="{{ route('tenant.dashboard') }}" class="text-kostay-secondaryLight hover:text-kostay-tertiary font-medium transition-colors">koStay</a>
+                    <span class="text-kostay-secondary">/</span>
+                    <span class="font-bold text-kostay-tertiary truncate">@yield('breadcrumb', $defaultBreadcrumb)</span>
+                </nav>
             </div>
+
+            <!-- Tenant Profile (Pojok Kanan Atas) -->
+            <a href="{{ route('tenant.profile.index') }}"
+               title="Profil Penghuni"
+               class="group flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl border transition-colors shrink-0 {{ $isProfil ? 'bg-kostay-primary/15 border-kostay-primary/40' : 'border-transparent hover:bg-kostay-card hover:border-kostay-cardBorder' }}">
+                <div class="w-9 h-9 rounded-full bg-kostay-card text-kostay-tertiary flex items-center justify-center font-extrabold text-xs shrink-0 ring-2 ring-kostay-primary/60 group-hover:ring-kostay-primary transition-all">
+                    {{ $initials ?: 'P' }}
+                </div>
+                <div class="hidden sm:block text-left leading-tight">
+                    <p class="text-xs font-bold text-kostay-tertiary group-hover:text-kostay-primary transition-colors">{{ $user->name }}</p>
+                    <p class="text-[11px] font-medium text-kostay-secondaryLight mt-0.5">
+                        @if ($room)
+                            Kamar {{ $room->room_number }} &middot; {{ $room->room_type }}
+                        @else
+                            Penghuni Kost
+                        @endif
+                    </p>
+                </div>
+            </a>
         </header>
 
         <!-- Page Body -->

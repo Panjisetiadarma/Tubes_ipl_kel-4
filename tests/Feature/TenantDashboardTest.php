@@ -356,4 +356,53 @@ class TenantDashboardTest extends TestCase
             ])
             ->assertSessionHasErrors(['submission_type', 'proof_file']);
     }
+
+    public function test_tenant_can_view_and_update_profile_and_password(): void
+    {
+        ['tenant' => $tenant] = $this->createTenantWithContract();
+
+        $this->actingAs($tenant)
+            ->get('/dashboard/profil')
+            ->assertStatus(200)
+            ->assertSee('Profil Penghuni')
+            ->assertSee('Panji Setiadarma')
+            ->assertSee('Ubah Data')
+            ->assertSee('Hubungi Ibu Kost')
+            ->assertSee('INV-202611-0001');
+
+        // Update data profil penghuni
+        $this->actingAs($tenant)
+            ->put('/dashboard/profil', [
+                'name' => 'Panji Setiadarma Updated',
+                'email' => 'panji.updated@kostay.com',
+                'phone_number' => '081233334444',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertEquals('Panji Setiadarma Updated', $tenant->fresh()->name);
+        $this->assertEquals('panji.updated@kostay.com', $tenant->fresh()->email);
+        $this->assertEquals('081233334444', $tenant->fresh()->phone_number);
+
+        // Ganti password gagal jika password lama salah
+        $this->actingAs($tenant)
+            ->put('/dashboard/profil/password', [
+                'current_password' => 'passwordsalah',
+                'new_password' => 'rahasiaBaru123',
+                'new_password_confirmation' => 'rahasiaBaru123',
+            ])
+            ->assertSessionHasErrors('current_password');
+
+        // Ganti password berhasil dengan password lama valid
+        $this->actingAs($tenant)
+            ->put('/dashboard/profil/password', [
+                'current_password' => 'password123',
+                'new_password' => 'rahasiaBaru123',
+                'new_password_confirmation' => 'rahasiaBaru123',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertTrue(Hash::check('rahasiaBaru123', $tenant->fresh()->password));
+    }
 }

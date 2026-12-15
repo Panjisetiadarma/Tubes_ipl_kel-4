@@ -41,6 +41,9 @@ Route::middleware(['auth', 'role:tenant'])->prefix('dashboard')->name('tenant.')
     Route::post('/keluhan', [TenantDashboardController::class, 'storeComplaint'])->name('complaints.store');
     Route::get('/pengajuan', [TenantDashboardController::class, 'createRequest'])->name('requests.create');
     Route::post('/pengajuan', [TenantDashboardController::class, 'storeRequest'])->name('requests.store');
+    Route::get('/profil', [TenantDashboardController::class, 'profile'])->name('profile.index');
+    Route::put('/profil', [TenantDashboardController::class, 'updateProfile'])->name('profile.update');
+    Route::put('/profil/password', [TenantDashboardController::class, 'updatePassword'])->name('profile.password');
 });
 
 // Owner/Admin Dashboard Routes (Protected by auth & role:admin)
@@ -53,4 +56,6 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::patch('/keluhan/{complaint}/status', [AdminDashboardController::class, 'updateComplaintStatus'])->name('complaints.updateStatus');
     Route::get('/profil', [AdminDashboardController::class, 'profile'])->name('profile.index');
     Route::put('/profil', [AdminDashboardController::class, 'updateProfile'])->name('profile.update');
+    Route::put('/profil/password', [AdminDashboardController::class, 'updatePassword'])->name('profile.password');
+    Route::post('/profil/penghuni', [AdminDashboardController::class, 'storeTenantAccount'])->name('profile.tenants.store');
 });

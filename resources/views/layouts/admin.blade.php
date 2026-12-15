@@ -61,6 +61,7 @@
             ->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))
             ->implode('') ?: 'PK';
 
+        $isProfile = request()->routeIs('admin.profile.*');
         $notifList = $notifications ?? [];
 
         $navMenus = [
@@ -92,13 +93,6 @@
                 'badge' => (int) ($pendingComplaintsBadge ?? 0),
                 'icon' => 'M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z',
             ],
-            [
-                'label' => 'Profil',
-                'route' => route('admin.profile.index'),
-                'active' => request()->routeIs('admin.profile.*'),
-                'badge' => 0,
-                'icon' => 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z',
-            ],
         ];
     @endphp
 
@@ -108,7 +102,7 @@
     <!-- Fixed Left Sidebar (260px, #0D191B) -->
     <aside id="adminSidebar" class="fixed inset-y-0 left-0 z-50 w-[260px] bg-kostay-neutral text-white flex flex-col border-r border-kostay-cardBorder overflow-x-hidden overflow-y-auto transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
         <!-- A. Header Sidebar: Logo, Nama & Tagline -->
-        <div class="px-5 py-4 flex items-center justify-between shrink-0">
+        <div class="px-5 py-4 border-b border-kostay-cardBorder flex items-center justify-between shrink-0">
             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 group">
                 <div class="w-9 h-9 rounded-xl bg-kostay-primary flex items-center justify-center text-kostay-neutral shadow-md shadow-kostay-primary/20 group-hover:scale-105 transition-transform shrink-0">
                     <svg width="20" height="20" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -126,17 +120,6 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                 </svg>
             </button>
-        </div>
-
-        <!-- B. Profil Pemilik Kost -->
-        <div class="px-5 py-3.5 border-y border-kostay-cardBorder flex items-center gap-3 shrink-0">
-            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-kostay-primary to-kostay-secondary flex items-center justify-center text-kostay-neutral font-extrabold text-sm shrink-0 ring-2 ring-kostay-primary/30">
-                {{ $ownerInitials }}
-            </div>
-            <div class="min-w-0">
-                <p class="text-sm font-bold text-kostay-tertiary truncate">{{ $ownerName }}</p>
-                <p class="text-xs text-kostay-secondaryLight truncate mt-0.5">Pemilik Kost</p>
-            </div>
         </div>
 
         <!-- C. Menu Navigasi -->
@@ -236,7 +219,9 @@
                 <div class="h-6 w-px bg-kostay-cardBorder hidden sm:block"></div>
 
                 <!-- Owner Profile -->
-                <a href="{{ route('admin.profile.index') }}" class="flex items-center gap-2.5 group">
+                <a href="{{ route('admin.profile.index') }}"
+                   title="Profil Pemilik Kost"
+                   class="group flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl border transition-colors {{ $isProfile ? 'bg-kostay-primary/15 border-kostay-primary/40' : 'border-transparent hover:bg-kostay-card hover:border-kostay-cardBorder' }}">
                     <div class="w-9 h-9 rounded-full bg-kostay-card text-kostay-tertiary flex items-center justify-center font-extrabold text-xs shrink-0 ring-2 ring-kostay-primary/60 group-hover:ring-kostay-primary transition-all">
                         {{ $ownerInitials }}
                     </div>
