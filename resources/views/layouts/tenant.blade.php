@@ -222,7 +222,7 @@
     <div id="paymentModal"
          onclick="if (event.target === this) closePaymentModal()"
          class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-        <div class="bg-kostay-card border border-kostay-cardBorder rounded-2xl w-full max-w-md shadow-2xl shadow-black/60 overflow-hidden">
+        <div class="bg-kostay-card border border-kostay-cardBorder rounded-2xl w-full max-w-md max-h-[92vh] overflow-y-auto shadow-2xl shadow-black/60">
             <!-- Header -->
             <div class="px-6 pt-6 pb-2 flex items-center justify-between gap-3">
                 <h3 class="text-lg font-extrabold text-white tracking-tight">Kirim Bukti Pembayaran</h3>
@@ -278,8 +278,8 @@
                     </div>
 
                     <!-- 2. Metode Pembayaran (Transfer Bank & QRIS saja) -->
-                    <div>
-                        <label for="payment_method" class="block text-sm font-bold text-kostay-tertiary mb-2">Metode Pembayaran</label>
+                    <div class="space-y-2.5">
+                        <label for="payment_method" class="block text-sm font-bold text-kostay-tertiary">Metode Pembayaran</label>
                         <div class="relative">
                             <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-kostay-primary">
                                 <!-- Bank Icon -->
@@ -304,6 +304,52 @@
                             <svg class="w-4 h-4 text-kostay-subtext pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7"/>
                             </svg>
+                        </div>
+
+                        <!-- Info Rekening Transfer Bank: BCA (8172-9634-5677) -->
+                        <div id="modalTransferBankInfo" class="px-4 py-3 rounded-xl bg-kostay-surface border border-kostay-cardBorder flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-kostay-primary/15 text-kostay-primary border border-kostay-primary/30">
+                                        BCA
+                                    </span>
+                                    <span class="text-xs font-semibold text-kostay-subtext">Rekening Pembayaran koStay</span>
+                                </div>
+                                <p class="font-mono text-sm font-extrabold text-kostay-tertiary tracking-wide mt-1">
+                                    BCA (8172-9634-5677)
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onclick="copyBcaAccountNumber('817296345677', this)"
+                                class="px-3 py-1.5 rounded-lg text-xs font-bold bg-kostay-card hover:bg-kostay-cardHover text-kostay-primary border border-kostay-cardBorder transition-colors shrink-0 cursor-pointer"
+                            >
+                                Salin
+                            </button>
+                        </div>
+
+                        <!-- Info Gambar QRIS koStay -->
+                        <div id="modalQrisInfo" class="hidden p-3.5 rounded-xl bg-kostay-surface border border-kostay-cardBorder space-y-2.5 text-center">
+                            <div class="flex items-center justify-between gap-2 text-left">
+                                <span class="text-xs font-bold text-kostay-tertiary">Scan QRIS koStay</span>
+                                <a
+                                    href="{{ asset('images/payments/qris-kostay.jpg') }}"
+                                    download="QRIS-koStay.jpg"
+                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-kostay-card hover:bg-kostay-cardHover text-kostay-primary border border-kostay-cardBorder transition-colors"
+                                >
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                                    </svg>
+                                    <span>Unduh QRIS</span>
+                                </a>
+                            </div>
+                            <a href="{{ asset('images/payments/qris-kostay.jpg') }}" target="_blank" title="Klik untuk memperbesar QRIS" class="block">
+                                <img
+                                    src="{{ asset('images/payments/qris-kostay.jpg') }}"
+                                    alt="QRIS koStay"
+                                    class="w-full max-w-[230px] mx-auto rounded-xl object-contain bg-white p-1.5 shadow-md"
+                                >
+                            </a>
                         </div>
                     </div>
 
@@ -416,6 +462,11 @@
                 }
             }
 
+            const methodSelect = document.getElementById('payment_method');
+            if (methodSelect) {
+                updatePaymentMethodIcon(methodSelect.value);
+            }
+
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
@@ -441,11 +492,30 @@
         function updatePaymentMethodIcon(method) {
             const bankIcon = document.getElementById('iconTransferBank');
             const qrisIcon = document.getElementById('iconQris');
-            if (!bankIcon || !qrisIcon) return;
-
+            const bankInfo = document.getElementById('modalTransferBankInfo');
+            const qrisInfo = document.getElementById('modalQrisInfo');
             const isQris = method === 'QRIS';
-            bankIcon.classList.toggle('hidden', isQris);
-            qrisIcon.classList.toggle('hidden', !isQris);
+
+            if (bankIcon && qrisIcon) {
+                bankIcon.classList.toggle('hidden', isQris);
+                qrisIcon.classList.toggle('hidden', !isQris);
+            }
+
+            if (bankInfo && qrisInfo) {
+                bankInfo.classList.toggle('hidden', isQris);
+                qrisInfo.classList.toggle('hidden', !isQris);
+            }
+        }
+
+        function copyBcaAccountNumber(accountDigits, btnEl) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(accountDigits);
+            }
+            const original = btnEl.textContent.trim();
+            btnEl.textContent = 'Tersalin!';
+            setTimeout(() => {
+                btnEl.textContent = original;
+            }, 1500);
         }
 
         function handlePaymentProofChange(input) {
