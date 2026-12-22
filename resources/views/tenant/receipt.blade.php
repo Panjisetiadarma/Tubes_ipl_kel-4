@@ -56,7 +56,7 @@
             <div class="flex items-center gap-2 text-xs text-kostay-subtext mb-1">
                 <a href="{{ route('tenant.invoices.index') }}" class="hover:text-kostay-tertiary transition-colors">Daftar Tagihan</a>
                 <span>/</span>
-                <a href="{{ route('tenant.invoices.show', $invoice) }}" class="hover:text-kostay-tertiary transition-colors">{{ $invoice->invoice_code }}</a>
+                <span class="text-kostay-tertiary font-medium">{{ $invoice->invoice_code }}</span>
                 <span>/</span>
                 <span class="text-kostay-primary font-semibold">Struk Pembayaran</span>
             </div>
@@ -64,11 +64,11 @@
         </div>
 
         <a
-            href="{{ route('tenant.invoices.show', $invoice) }}"
+            href="{{ route('tenant.invoices.index') }}"
             class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-kostay-surface hover:bg-kostay-cardHover text-kostay-tertiary border border-kostay-cardBorder transition-colors"
         >
             <span aria-hidden="true">&larr;</span>
-            <span>Kembali ke Detail Pembayaran</span>
+            <span>Kembali ke Daftar Tagihan</span>
         </a>
     </div>
 

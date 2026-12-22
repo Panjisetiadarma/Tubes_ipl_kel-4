@@ -203,35 +203,17 @@ class TenantDashboardController extends Controller
     }
 
     /**
-     * Halaman Metode Pembayaran, Tracking & Contoh Tagihan.
+     * Arahkan langsung ke halaman Daftar Tagihan (alur pembayaran disederhanakan tanpa halaman proses tambahan).
      */
-    public function paymentGuide(Request $request): View
+    public function paymentGuide(): RedirectResponse
     {
-        $user = $request->user();
-        $context = $this->buildTenantContext($user);
-
-        $allInvoices = $this->tenantInvoicesQuery($user)
-            ->with(['contract.room', 'contract.user', 'payments.verifiedByUser'])
-            ->orderByDesc('period_year')
-            ->orderByDesc('period_month')
-            ->get();
-
-        $invoice = $allInvoices->firstWhere('status', 'Belum Lunas')
-            ?? $allInvoices->firstWhere('status', 'Menunggu Verifikasi')
-            ?? $allInvoices->first();
-
-        return view('tenant.payment-detail', array_merge($context, [
-            'invoice' => $invoice,
-            'allInvoices' => $allInvoices,
-            'paymentMethods' => $this->paymentMethodsData(),
-            'isDemoMode' => $invoice === null,
-        ]));
+        return redirect()->route('tenant.invoices.index');
     }
 
     /**
-     * Halaman Detail Tagihan, Metode Pembayaran & Struk Hasil Akhir.
+     * Arahkan detail tagihan langsung ke Daftar Tagihan (atau Struk jika sudah Lunas).
      */
-    public function showInvoice(Request $request, Invoice $invoice): View
+    public function showInvoice(Request $request, Invoice $invoice): RedirectResponse
     {
         $user = $request->user();
 
@@ -239,21 +221,13 @@ class TenantDashboardController extends Controller
             abort(403, 'Anda tidak berhak mengakses tagihan ini.');
         }
 
-        $context = $this->buildTenantContext($user);
-        $invoice->load(['contract.room', 'contract.user', 'payments.verifiedByUser']);
+        if ($invoice->status === 'Lunas') {
+            return redirect()->route('tenant.invoices.receipt', $invoice);
+        }
 
-        $allInvoices = $this->tenantInvoicesQuery($user)
-            ->with(['contract.room'])
-            ->orderByDesc('period_year')
-            ->orderByDesc('period_month')
-            ->get();
+        $params = $invoice->status === 'Belum Lunas' ? ['bayar' => $invoice->id] : [];
 
-        return view('tenant.payment-detail', array_merge($context, [
-            'invoice' => $invoice,
-            'allInvoices' => $allInvoices,
-            'paymentMethods' => $this->paymentMethodsData(),
-            'isDemoMode' => false,
-        ]));
+        return redirect()->route('tenant.invoices.index', $params);
     }
 
     /**
@@ -320,7 +294,9 @@ class TenantDashboardController extends Controller
 
         $invoice->update(['status' => 'Menunggu Verifikasi']);
 
-        return back()->with('success', "Bukti pembayaran untuk {$invoice->invoice_code} berhasil diunggah dan menunggu verifikasi.");
+        return redirect()
+            ->route('tenant.invoices.index')
+            ->with('success', "Bukti pembayaran untuk {$invoice->invoice_code} berhasil diunggah dan menunggu verifikasi.");
     }
 
     /**
@@ -533,46 +509,5 @@ class TenantDashboardController extends Controller
         $overdue = abs($diff);
 
         return ['text' => "Terlambat {$overdue} hari", 'tone' => 'coral'];
-    }
-
-    /**
-     * Daftar metode pembayaran dan contoh instruksi resmi koStay.
-     *
-     * @return array<string, mixed>
-     */
-    private function paymentMethodsData(): array
-    {
-        return [
-            'banks' => [
-                [
-                    'code' => 'BCA',
-                    'name' => 'Bank Central Asia (BCA)',
-                    'account_number' => '8240-5519-02',
-                    'account_holder' => 'Kost koStay Management',
-                    'tag' => 'Instan & Populer',
-                ],
-                [
-                    'code' => 'Mandiri',
-                    'name' => 'Bank Mandiri',
-                    'account_number' => '1310-0184-2291-0',
-                    'account_holder' => 'Kost koStay Management',
-                    'tag' => 'Bebas Admin Sesama Mandiri',
-                ],
-                [
-                    'code' => 'BRI',
-                    'name' => 'Bank Rakyat Indonesia (BRI)',
-                    'account_number' => '0021-01-009482-50-7',
-                    'account_holder' => 'Kost koStay Management',
-                    'tag' => 'Tersedia BRIVA / Transfer',
-                ],
-            ],
-            'qris' => [
-                'merchant_name' => 'koStay',
-                'nmid' => 'ID1026612122451',
-                'subtitle' => 'QR Code Standar Pembayaran Nasional (Satu QRIS Untuk Semua)',
-                'image' => 'images/payments/qris-kostay.jpg',
-                'supported_apps' => ['GoPay', 'OVO', 'DANA', 'ShopeePay', 'LinkAja', 'BCA', 'Mandiri', 'BRI', 'BNI', 'SeaBank'],
-            ],
-        ];
     }
 }

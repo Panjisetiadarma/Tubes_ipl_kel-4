@@ -203,29 +203,35 @@ class TenantDashboardTest extends TestCase
             ->assertSessionHasErrors('category');
     }
 
-    public function test_tenant_can_view_payment_methods_tracking_and_receipt(): void
+    public function test_tenant_payment_flow_goes_directly_to_invoice_list_and_modal(): void
     {
         ['tenant' => $tenant, 'invoice' => $invoice] = $this->createTenantWithContract();
 
+        // Route lama /dashboard/pembayaran langsung mengarahkan ke Daftar Tagihan tanpa halaman proses tambahan
         $this->actingAs($tenant)
             ->get('/dashboard/pembayaran')
+            ->assertRedirect(route('tenant.invoices.index'));
+
+        // Halaman Daftar Tagihan langsung menampilkan tagihan dan modal Kirim Bukti Pembayaran (Transfer Bank & QRIS saja)
+        $this->actingAs($tenant)
+            ->get('/dashboard/tagihan')
             ->assertStatus(200)
-            ->assertSee('Pelacakan Pembayaran')
+            ->assertSee('Daftar Tagihan Sewa')
+            ->assertSee('INV-202611-0001 — Rp 2.000.000')
+            ->assertSee('Kirim Bukti Pembayaran')
+            ->assertSee('Metode Pembayaran')
             ->assertSee('Transfer Bank')
             ->assertSee('QRIS')
-            ->assertSee('qris-kostay.jpg')
+            ->assertSee('Pilih file (JPG, PNG, PDF maks. 4MB)')
+            ->assertDontSee('Pelacakan Pembayaran')
+            ->assertDontSee('Metode & Contoh Bayar')
             ->assertDontSee('Kas/Tunai')
-            ->assertDontSee('Kas / Tunai')
-            ->assertSee('8240-5519-02')
-            ->assertSee('STRUK-INV-202611-0001');
+            ->assertDontSee('Kas / Tunai');
 
+        // Akses detail tagihan belum lunas langsung diarahkan kembali ke Daftar Tagihan
         $this->actingAs($tenant)
             ->get("/dashboard/tagihan/{$invoice->id}")
-            ->assertStatus(200)
-            ->assertSee('INV-202611-0001')
-            ->assertSee('QRIS')
-            ->assertDontSee('Kas/Tunai')
-            ->assertSee('Hasil Akhir: Struk Pembayaran');
+            ->assertRedirect(route('tenant.invoices.index', ['bayar' => $invoice->id]));
 
         $admin = User::create([
             'name' => 'Admin koStay',

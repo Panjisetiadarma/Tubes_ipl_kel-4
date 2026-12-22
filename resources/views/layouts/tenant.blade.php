@@ -219,109 +219,149 @@
     </div>
 
     <!-- Reusable Payment Proof Upload Modal -->
-    <div id="paymentModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-        <div class="bg-kostay-card border border-kostay-cardBorder rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
-            <div class="px-6 py-4 border-b border-kostay-cardBorder flex items-center justify-between">
-                <div>
-                    <h3 class="text-base font-bold text-white">Kirim Bukti Pembayaran</h3>
-                    <p id="paymentModalSubtitle" class="text-xs text-kostay-subtext mt-0.5">Unggah bukti transfer bank atau scan QRIS koStay Anda</p>
-                </div>
-                <button type="button" onclick="closePaymentModal()" class="p-1.5 rounded-lg text-kostay-subtext hover:text-white hover:bg-kostay-surface cursor-pointer">
+    <div id="paymentModal"
+         onclick="if (event.target === this) closePaymentModal()"
+         class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div class="bg-kostay-card border border-kostay-cardBorder rounded-2xl w-full max-w-md shadow-2xl shadow-black/60 overflow-hidden">
+            <!-- Header -->
+            <div class="px-6 pt-6 pb-2 flex items-center justify-between gap-3">
+                <h3 class="text-lg font-extrabold text-white tracking-tight">Kirim Bukti Pembayaran</h3>
+                <button type="button"
+                        onclick="closePaymentModal()"
+                        aria-label="Tutup modal pembayaran"
+                        class="p-1.5 rounded-lg text-kostay-subtext hover:text-white hover:bg-kostay-surface transition-colors cursor-pointer">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
                 </button>
             </div>
 
             @if ($unpaidInvoices->isNotEmpty())
-                <form id="paymentModalForm" action="{{ route('tenant.invoices.pay', $unpaidInvoices->first()) }}" method="POST" enctype="multipart/form-data" class="p-6 space-y-4">
+                @php
+                    $firstUnpaid = $unpaidInvoices->first();
+                    $firstUnpaidLabel = $firstUnpaid->invoice_code . ' — Rp ' . number_format($firstUnpaid->amount_due, 0, ',', '.');
+                @endphp
+                <form id="paymentModalForm" action="{{ route('tenant.invoices.pay', $firstUnpaid) }}" method="POST" enctype="multipart/form-data" class="p-6 pt-4 space-y-4">
                     @csrf
 
+                    <!-- 1. Tagihan -->
                     <div>
-                        <label for="paymentInvoiceSelect" class="block text-xs font-semibold text-kostay-tertiary mb-1.5">Tagihan yang Dibayar</label>
-                        <select
-                            id="paymentInvoiceSelect"
-                            onchange="updatePaymentAction(this)"
-                            class="w-full px-3.5 py-2.5 rounded-xl bg-kostay-neutral border border-kostay-cardBorder text-sm text-white focus:outline-none focus:border-kostay-primary"
-                        >
-                            @foreach ($unpaidInvoices as $inv)
-                                <option
-                                    value="{{ $inv->id }}"
-                                    data-action="{{ route('tenant.invoices.pay', $inv) }}"
-                                    data-label="{{ $inv->invoice_code }} — Rp {{ number_format($inv->amount_due, 0, ',', '.') }}"
-                                >
-                                    {{ $inv->invoice_code }} (Rp {{ number_format($inv->amount_due, 0, ',', '.') }})
-                                </option>
-                            @endforeach
-                        </select>
+                        <label for="paymentInvoiceSelect" class="block text-sm font-bold text-kostay-tertiary mb-2">Tagihan</label>
+
+                        <div id="paymentInvoiceStaticBox" class="w-full px-4 py-3 rounded-xl bg-kostay-surface border border-kostay-cardBorder text-sm font-bold text-white">
+                            {{ $firstUnpaidLabel }}
+                        </div>
+
+                        <div id="paymentInvoiceSelectWrapper" class="relative hidden">
+                            <select
+                                id="paymentInvoiceSelect"
+                                onchange="updatePaymentAction(this)"
+                                class="w-full appearance-none px-4 py-3 pr-10 rounded-xl bg-kostay-surface border border-kostay-cardBorder text-sm font-bold text-white focus:outline-none focus:border-kostay-primary focus:ring-1 focus:ring-kostay-primary transition-colors cursor-pointer"
+                            >
+                                @foreach ($unpaidInvoices as $inv)
+                                    @php
+                                        $invLabel = $inv->invoice_code . ' — Rp ' . number_format($inv->amount_due, 0, ',', '.');
+                                    @endphp
+                                    <option
+                                        value="{{ $inv->id }}"
+                                        data-action="{{ route('tenant.invoices.pay', $inv) }}"
+                                        data-label="{{ $invLabel }}"
+                                    >
+                                        {{ $invLabel }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <svg class="w-4 h-4 text-kostay-subtext pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                        <div>
-                            <label for="payment_method" class="block text-xs font-semibold text-kostay-tertiary mb-1.5">Metode Bayar</label>
+                    <!-- 2. Metode Pembayaran (Transfer Bank & QRIS saja) -->
+                    <div>
+                        <label for="payment_method" class="block text-sm font-bold text-kostay-tertiary mb-2">Metode Pembayaran</label>
+                        <div class="relative">
+                            <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-kostay-primary">
+                                <!-- Bank Icon -->
+                                <svg id="iconTransferBank" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M3 10h18M4 10l8-6 8 6M6 10v7m4-7v7m4-7v7m4-7v7M3 20h18M4 17h16"/>
+                                </svg>
+                                <!-- QRIS Icon -->
+                                <svg id="iconQris" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M4 4h6v6H4V4zm10 0h6v6h-6V4zM4 14h6v6H4v-6zm10 3h2m2 0h2m-6-3v2m4 2v2m-2 2h2"/>
+                                </svg>
+                            </span>
                             <select
                                 id="payment_method"
                                 name="payment_method"
-                                onchange="toggleModalQrisPreview(this.value)"
+                                onchange="updatePaymentMethodIcon(this.value)"
                                 required
-                                class="w-full px-3.5 py-2.5 rounded-xl bg-kostay-neutral border border-kostay-cardBorder text-sm text-white focus:outline-none focus:border-kostay-primary"
+                                class="w-full appearance-none pl-11 pr-10 py-3 rounded-xl bg-kostay-neutral border border-kostay-cardBorder text-sm font-medium text-white focus:outline-none focus:border-kostay-primary focus:ring-1 focus:ring-kostay-primary transition-colors cursor-pointer"
                             >
                                 <option value="Transfer Bank">Transfer Bank</option>
                                 <option value="QRIS">QRIS</option>
                             </select>
+                            <svg class="w-4 h-4 text-kostay-subtext pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7"/>
+                            </svg>
                         </div>
+                    </div>
 
-                        <div>
-                            <label for="payment_date" class="block text-xs font-semibold text-kostay-tertiary mb-1.5">Tanggal Bayar</label>
+                    <!-- 3. Tanggal Bayar -->
+                    <div>
+                        <label for="payment_date" class="block text-sm font-bold text-kostay-tertiary mb-2">Tanggal Bayar</label>
+                        <div class="relative">
+                            <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-kostay-primary">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                            </span>
                             <input
                                 id="payment_date"
                                 name="payment_date"
                                 type="date"
                                 value="{{ now()->format('Y-m-d') }}"
                                 required
-                                class="w-full px-3.5 py-2.5 rounded-xl bg-kostay-neutral border border-kostay-cardBorder text-sm text-white focus:outline-none focus:border-kostay-primary"
+                                class="w-full pl-11 pr-4 py-3 rounded-xl bg-kostay-neutral border border-kostay-cardBorder text-sm font-medium text-white focus:outline-none focus:border-kostay-primary focus:ring-1 focus:ring-kostay-primary transition-colors [color-scheme:dark]"
                             >
                         </div>
                     </div>
 
-                    <div id="modalQrisPreview" class="hidden p-3 rounded-xl bg-kostay-surface border border-kostay-secondary/40 flex items-center gap-3.5">
-                        <img
-                            src="{{ asset('images/payments/qris-kostay.jpg') }}"
-                            alt="QRIS koStay"
-                            class="w-20 h-24 rounded-lg object-cover border border-kostay-cardBorder bg-white shrink-0"
-                        >
-                        <div class="min-w-0 text-xs space-y-1">
-                            <p class="font-bold text-kostay-tertiary">QRIS koStay (NMID: ID1026612122451)</p>
-                            <p class="text-[11px] text-kostay-subtext leading-relaxed">Satu QRIS untuk semua — scan via aplikasi berlogo QRIS (e-wallet atau m-Banking).</p>
-                            <a href="{{ route('tenant.payments.guide') }}" class="inline-block text-[11px] font-semibold text-kostay-primary hover:underline">
-                                Perbesar QRIS &rarr;
-                            </a>
-                        </div>
-                    </div>
-
+                    <!-- 4. Choose File (Dashed Dropzone) -->
                     <div>
-                        <label for="proof_file" class="block text-xs font-semibold text-kostay-tertiary mb-1.5">Bukti Pembayaran (JPG, PNG, PDF maks. 4MB)</label>
-                        <input
-                            id="proof_file"
-                            name="proof_file"
-                            type="file"
-                            accept=".jpg,.jpeg,.png,.pdf"
-                            required
-                            class="w-full text-xs text-kostay-subtext file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-kostay-surface file:text-kostay-primary hover:file:bg-kostay-cardHover border border-kostay-cardBorder rounded-xl bg-kostay-neutral p-1.5 cursor-pointer"
+                        <label for="proof_file" class="block text-sm font-bold text-kostay-tertiary mb-2">Choose File</label>
+                        <label
+                            id="paymentProofDropzone"
+                            for="proof_file"
+                            class="flex items-center justify-center gap-2.5 w-full px-4 py-3.5 rounded-xl border-2 border-dashed border-kostay-cardBorder hover:border-kostay-primary/70 bg-kostay-neutral/60 cursor-pointer transition-all"
                         >
+                            <input
+                                id="proof_file"
+                                name="proof_file"
+                                type="file"
+                                accept=".jpg,.jpeg,.png,.pdf"
+                                required
+                                class="sr-only"
+                                onchange="handlePaymentProofChange(this)"
+                            >
+                            <svg class="w-5 h-5 text-kostay-subtext shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v10"/>
+                            </svg>
+                            <span id="paymentProofLabel" class="text-sm font-medium text-kostay-subtext truncate">
+                                Pilih file (JPG, PNG, PDF maks. 4MB)
+                            </span>
+                        </label>
                     </div>
 
-                    <div class="pt-2 flex items-center justify-end gap-2.5">
-                        <button type="button" onclick="closePaymentModal()" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-kostay-surface text-kostay-subtext hover:text-white border border-kostay-cardBorder cursor-pointer">
-                            Batal
-                        </button>
-                        <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-extrabold bg-kostay-primary hover:bg-kostay-primaryHover text-kostay-neutral shadow-md shadow-kostay-primary/20 cursor-pointer">
+                    <!-- 5. Submit Button -->
+                    <div class="pt-1.5">
+                        <button type="submit" class="w-full py-3.5 px-5 rounded-xl text-sm font-extrabold bg-kostay-primary hover:bg-kostay-primaryHover text-kostay-neutral shadow-lg shadow-kostay-primary/20 transition-all cursor-pointer">
                             Kirim Bukti
                         </button>
                     </div>
                 </form>
             @else
-                <div class="p-6 text-center space-y-4">
+                <div class="p-6 pt-4 text-center space-y-4">
                     <div class="w-12 h-12 rounded-full bg-kostay-secondary/20 text-kostay-secondaryLight flex items-center justify-center mx-auto">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
@@ -331,7 +371,7 @@
                         <p class="text-sm font-bold text-white">Tidak Ada Tagihan Belum Lunas</p>
                         <p class="text-xs text-kostay-subtext mt-1">Semua tagihan sewa Anda saat ini sudah dibayar atau sedang dalam proses verifikasi.</p>
                     </div>
-                    <button type="button" onclick="closePaymentModal()" class="px-5 py-2 rounded-xl text-xs font-bold bg-kostay-primary text-kostay-neutral cursor-pointer">
+                    <button type="button" onclick="closePaymentModal()" class="w-full py-3 rounded-xl text-xs font-extrabold bg-kostay-primary hover:bg-kostay-primaryHover text-kostay-neutral cursor-pointer transition-colors">
                         Tutup
                     </button>
                 </div>
@@ -355,12 +395,25 @@
         function openPaymentModal(invoiceId = null) {
             const modal = document.getElementById('paymentModal');
             const select = document.getElementById('paymentInvoiceSelect');
+            const selectWrapper = document.getElementById('paymentInvoiceSelectWrapper');
+            const staticBox = document.getElementById('paymentInvoiceStaticBox');
 
-            if (select && invoiceId) {
-                select.value = String(invoiceId);
-                updatePaymentAction(select);
-            } else if (select) {
-                updatePaymentAction(select);
+            if (select) {
+                if (invoiceId) {
+                    select.value = String(invoiceId);
+                    updatePaymentAction(select);
+                    if (staticBox && selectWrapper) {
+                        staticBox.classList.remove('hidden');
+                        selectWrapper.classList.add('hidden');
+                    }
+                } else {
+                    updatePaymentAction(select);
+                    const hasMultiple = select.options.length > 1;
+                    if (staticBox && selectWrapper) {
+                        staticBox.classList.toggle('hidden', hasMultiple);
+                        selectWrapper.classList.toggle('hidden', !hasMultiple);
+                    }
+                }
             }
 
             modal.classList.remove('hidden');
@@ -375,19 +428,51 @@
 
         function updatePaymentAction(selectEl) {
             const form = document.getElementById('paymentModalForm');
-            const subtitle = document.getElementById('paymentModalSubtitle');
+            const staticBox = document.getElementById('paymentInvoiceStaticBox');
             const selectedOption = selectEl.options[selectEl.selectedIndex];
             if (form && selectedOption) {
                 form.action = selectedOption.dataset.action;
-                subtitle.textContent = selectedOption.dataset.label;
+                if (staticBox) {
+                    staticBox.textContent = selectedOption.dataset.label;
+                }
             }
         }
 
-        function toggleModalQrisPreview(method) {
-            const preview = document.getElementById('modalQrisPreview');
-            if (!preview) return;
-            preview.classList.toggle('hidden', method !== 'QRIS');
+        function updatePaymentMethodIcon(method) {
+            const bankIcon = document.getElementById('iconTransferBank');
+            const qrisIcon = document.getElementById('iconQris');
+            if (!bankIcon || !qrisIcon) return;
+
+            const isQris = method === 'QRIS';
+            bankIcon.classList.toggle('hidden', isQris);
+            qrisIcon.classList.toggle('hidden', !isQris);
         }
+
+        function handlePaymentProofChange(input) {
+            const label = document.getElementById('paymentProofLabel');
+            const dropzone = document.getElementById('paymentProofDropzone');
+            if (!label || !dropzone) return;
+
+            if (input.files && input.files.length > 0) {
+                label.textContent = input.files[0].name;
+                label.classList.remove('text-kostay-subtext');
+                label.classList.add('text-white', 'font-semibold');
+                dropzone.classList.add('border-kostay-primary/70', 'bg-kostay-surface/60');
+            } else {
+                label.textContent = 'Pilih file (JPG, PNG, PDF maks. 4MB)';
+                label.classList.add('text-kostay-subtext');
+                label.classList.remove('text-white', 'font-semibold');
+                dropzone.classList.remove('border-kostay-primary/70', 'bg-kostay-surface/60');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const autoPayId = params.get('bayar');
+            if (autoPayId && document.getElementById('paymentModalForm')) {
+                openPaymentModal(autoPayId);
+            }
+        });
     </script>
 
     @stack('scripts')

@@ -315,12 +315,17 @@
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
                             </svg>
-                            <span>Bayar &amp; Unggah Bukti Transfer</span>
+                            <span>Kirim Bukti Pembayaran</span>
                         </button>
-                    @else
-                        <a href="{{ route('tenant.invoices.show', $featuredInvoice) }}"
+                    @elseif ($featuredInvoice->status === 'Lunas')
+                        <a href="{{ route('tenant.invoices.receipt', $featuredInvoice) }}"
                            class="mt-4 w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-kostay-surface border border-kostay-cardBorder text-xs sm:text-sm font-bold text-kostay-tertiary hover:border-kostay-primary/60 hover:text-kostay-primary transition-colors">
-                            <span>Lihat Detail Tagihan</span>
+                            <span>Lihat Struk Pembayaran</span>
+                        </a>
+                    @else
+                        <a href="{{ route('tenant.invoices.index') }}"
+                           class="mt-4 w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-kostay-surface border border-kostay-cardBorder text-xs sm:text-sm font-bold text-kostay-tertiary hover:border-kostay-primary/60 hover:text-kostay-primary transition-colors">
+                            <span>Lihat Daftar Tagihan</span>
                         </a>
                     @endif
                 @else

@@ -11,16 +11,6 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
-            <a
-                href="{{ route('tenant.payments.guide') }}"
-                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-kostay-surface hover:bg-kostay-cardHover text-kostay-tertiary border border-kostay-cardBorder transition-colors"
-            >
-                <svg class="w-4 h-4 text-kostay-secondaryLight" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
-                </svg>
-                <span>Metode &amp; Contoh Bayar</span>
-            </a>
-
             @if ($unpaidInvoicesCount > 0)
                 <button
                     type="button"
@@ -30,7 +20,7 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
                     </svg>
-                    <span>Unggah Bukti Bayar</span>
+                    <span>Kirim Bukti Pembayaran</span>
                 </button>
             @endif
         </div>
@@ -144,30 +134,34 @@
                                 </td>
                                 <td class="px-6 py-4 text-right">
                                     <div class="inline-flex flex-wrap items-center justify-end gap-2">
-                                        <a
-                                            href="{{ route('tenant.invoices.show', $invoice) }}"
-                                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-kostay-surface hover:bg-kostay-cardHover border border-kostay-cardBorder text-kostay-tertiary transition-colors"
-                                        >
-                                            <span>{{ $invoice->status === 'Lunas' ? 'Detail & Struk' : 'Detail & Metode' }}</span>
-                                        </a>
-
                                         @if ($invoice->status === 'Belum Lunas')
                                             <button
                                                 type="button"
                                                 onclick="openPaymentModal({{ $invoice->id }})"
-                                                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold bg-kostay-primary hover:bg-kostay-primaryHover text-kostay-neutral transition-colors cursor-pointer"
+                                                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold bg-kostay-primary hover:bg-kostay-primaryHover text-kostay-neutral shadow-sm shadow-kostay-primary/20 transition-colors cursor-pointer"
                                             >
                                                 <span>Bayar</span>
                                                 <span aria-hidden="true">&rarr;</span>
                                             </button>
-                                        @elseif ($latestPayment)
-                                            <a
-                                                href="{{ asset('storage/' . $latestPayment->proof_file) }}"
-                                                target="_blank"
-                                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-kostay-cardBorder text-kostay-secondaryLight hover:border-kostay-secondary hover:text-white transition-colors"
-                                            >
-                                                <span>Lihat Bukti</span>
-                                            </a>
+                                        @else
+                                            @if ($invoice->status === 'Lunas')
+                                                <a
+                                                    href="{{ route('tenant.invoices.receipt', $invoice) }}"
+                                                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-kostay-surface hover:bg-kostay-cardHover border border-kostay-cardBorder text-kostay-tertiary transition-colors"
+                                                >
+                                                    <span>Lihat Struk</span>
+                                                </a>
+                                            @endif
+
+                                            @if ($latestPayment)
+                                                <a
+                                                    href="{{ asset('storage/' . $latestPayment->proof_file) }}"
+                                                    target="_blank"
+                                                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-kostay-cardBorder text-kostay-secondaryLight hover:border-kostay-secondary hover:text-white transition-colors"
+                                                >
+                                                    <span>Lihat Bukti</span>
+                                                </a>
+                                            @endif
                                         @endif
                                     </div>
                                 </td>
